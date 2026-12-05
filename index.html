@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DBSutra (DB Sutra) — Native Rust &amp; GPUI Multi-Database IDE</title>
+    <meta
+      name="description"
+      content="DBSutra (DB Sutra) is a fast, open-source multi-database IDE built in Rust with GPUI for PostgreSQL, MySQL, MongoDB, ClickHouse, DuckDB, SQLite, Valkey, Redis, libSQL, and SQL Server."
+    />
+    <meta
+      name="keywords"
+      content="DBSutra, DB Sutra, database client, SQL IDE, PostgreSQL GUI, MySQL client, SQLite viewer, MongoDB GUI, ClickHouse, DuckDB, Redis, Valkey, Rust, GPUI"
+    />
+    <meta name="author" content="Amit Anand" />
+    <meta name="publisher" content="Amit Anand" />
+    <meta name="theme-color" content="#000000" />
+    <meta name="robots" content="index, follow" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="canonical" href="https://dbsutra.cc.cd/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="DBSutra" />
+    <meta property="og:url" content="https://dbsutra.cc.cd/" />
+    <meta property="og:title" content="DBSutra — Native Rust &amp; GPUI Multi-Database IDE" />
+    <meta
+      property="og:description"
+      content="Open-source, low-RAM multi-database client built in Rust with GPUI for PostgreSQL, MySQL, MongoDB, ClickHouse, DuckDB, SQLite, Valkey, Redis, and libSQL."
+    />
+    <meta
+      property="og:image"
+      content="https://dbsutra.cc.cd/src/assets/images/dbsutra_desktop_preview.jpg"
+    />
+    <meta property="og:image:alt" content="DBSutra desktop database IDE interface preview" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="DBSutra — Native Rust &amp; GPUI Multi-Database IDE" />
+    <meta
+      name="twitter:description"
+      content="42 MB idle RAM, zero-trust security, and complete UI customization across every modern SQL, OLAP, document, and key-value engine."
+    />
+    <meta
+      name="twitter:image"
+      content="https://dbsutra.cc.cd/src/assets/images/dbsutra_desktop_preview.jpg"
+    />
+    <!--ssr-head-->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "DBSutra",
+        "alternateName": "DB Sutra",
+        "url": "https://dbsutra.cc.cd/",
+        "downloadUrl": "https://github.com/DBSutra/DBSutra/releases/tag/v0.1.0-beta.1",
+        "applicationCategory": "DeveloperApplication",
+        "operatingSystem": "macOS, Linux, Windows",
+        "softwareVersion": "0.1.0-beta.1",
+        "license": "https://www.apache.org/licenses/LICENSE-2.0",
+        "author": {
+          "@type": "Person",
+          "name": "Amit Anand",
+          "url": "https://github.com/Unstring"
+        },
+        "publisher": {
+          "@type": "Person",
+          "name": "Amit Anand"
+        },
+        "description": "Open-source universal database client built in Rust with GPUI hardware rendering, supporting PostgreSQL, MySQL, MongoDB, ClickHouse, DuckDB, SQLite, Valkey, Redis, libSQL, and SQL Server.",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        }
+      }
+    </script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Which databases does DBSutra support out of the box?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "DBSutra ships native Rust drivers for PostgreSQL, MySQL, MariaDB, MongoDB, ClickHouse, DuckDB, SQLite, Valkey, Redis, SQL Server, and Turso / libSQL in a lightweight native binary."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How much compute and RAM does DBSutra use compared to Electron clients?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "DBSutra boots rapidly and consumes roughly 42 MB of idle RAM across open connections by eliminating Chromium and JavaScript VMs entirely."
+            }
+          }
+        ]
+      }
+    </script>
+  </head>
+  <body class="bg-black text-white antialiased selection:bg-[#5B7CFA]/30 selection:text-white">
+    <div id="root"><!--ssr-outlet--></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

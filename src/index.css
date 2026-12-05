@@ -1,0 +1,278 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --color-canvas: #000000;
+  --color-surface: #070707;
+  --color-surface-elevated: #0d0d0d;
+  --color-signal: #5b7cfa;
+  --color-signal-bright: #8ba4ff;
+  --color-hairline: rgba(255, 255, 255, 0.14);
+}
+
+:root {
+  --bg: #000000;
+  --bg-sunken: #050505;
+  --ink: #e5e5e5;
+  --ink-strong: #ffffff;
+  --muted: #9a9a9a;
+  --faint: #666666;
+  --line: rgba(255, 255, 255, 0.14);
+  --line-strong: rgba(255, 255, 255, 0.36);
+  --accent: #5b7cfa;
+}
+
+@layer base {
+  html {
+    background-color: #000000;
+    color: #ffffff;
+    font-family: var(--font-sans);
+    scroll-behavior: auto;
+  }
+
+  body {
+    overflow-x: clip;
+    background-color: #000000;
+    color: #ffffff;
+    letter-spacing: 0.005em;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+}
+
+/* Monochrome HUD label discipline */
+.hud-label {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* Razor-sharp architectural hairline grid (commandcode / artcraft drafting style) */
+.arch-grid-bg {
+  background-size: 64px 64px;
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+}
+
+/* Sharp monochrome frosted glass panel (0px corners, crisp 1px white hairline) */
+.glass-panel {
+  background: rgba(8, 8, 8, 0.82);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+/* Solid translucent HUD safe over active WebGL canvases (zero backdrop-filter stall) */
+.webgl-hud-surface {
+  background: rgba(5, 5, 5, 0.94);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+/* Precision architectural hollow square corner crosshair node (commandcode style) */
+.grid-crosshair {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  background: #000000;
+  border: 1px solid rgba(255, 255, 255, 0.36);
+  pointer-events: none;
+  z-index: 20;
+}
+
+/* Crosshair tick straddling a grid rail intersection (artcraft style) */
+.tick {
+  position: absolute;
+  width: 11px;
+  height: 11px;
+  pointer-events: none;
+}
+
+.tick::before,
+.tick::after {
+  content: "";
+  position: absolute;
+  background: var(--line-strong);
+}
+
+.tick::before {
+  left: 5px;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+}
+
+.tick-half::before {
+  top: 5px;
+}
+
+.tick::after {
+  top: 5px;
+  left: 0;
+  right: 0;
+  height: 1px;
+}
+
+/* Hide outer document scrollbar only when desktop ScrollRuler is active */
+html[data-ruler="on"] {
+  scrollbar-width: none;
+}
+
+html[data-ruler="on"]::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+/* Custom architectural scrollbar across all overflow containers and non-ruler document scroll */
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: #3b3b44 #060608;
+  }
+}
+
+*::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+*::-webkit-scrollbar-track {
+  background: #060608;
+  border-left: 1px solid rgba(255, 255, 255, 0.08);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+*::-webkit-scrollbar-thumb {
+  background: #353542;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: #5b7cfa;
+  border-color: #8ba4ff;
+}
+
+*::-webkit-scrollbar-corner {
+  background: #060608;
+}
+
+/* Editorial architectural vertical typography */
+.vertical-rail-text {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+}
+
+.vertical-rail-text-cw {
+  writing-mode: vertical-rl;
+}
+
+/* Rolling 3-digit percentage odometer inside the scroll ruler needle */
+.ruler-digits {
+  display: inline-flex;
+  height: 1em;
+  overflow: hidden;
+  line-height: 1;
+}
+
+.ruler-digit-col {
+  display: flex;
+  flex-direction: column;
+  transition: transform 280ms cubic-bezier(0.2, 0.9, 0.2, 1);
+}
+
+.ruler-digit-col > span {
+  display: block;
+  height: 1em;
+}
+
+/* Mono capability marquee (duplicated track scrolls -100%) */
+.marquee {
+  display: flex;
+  overflow: hidden;
+}
+
+.marquee-track {
+  display: flex;
+  flex-shrink: 0;
+  min-width: 100%;
+  animation: marquee-scroll 34s linear infinite;
+  will-change: transform;
+}
+
+.marquee:hover .marquee-track {
+  animation-play-state: paused;
+}
+
+@keyframes marquee-scroll {
+  to {
+    transform: translateX(-100%);
+  }
+}
+
+/* Sharp 1px luminous beam traveling cleanly along architectural grid seams */
+@keyframes conduit-slide-x {
+  0% {
+    transform: translateX(-120%);
+    opacity: 0;
+  }
+  18% {
+    opacity: 1;
+  }
+  82% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(460%);
+    opacity: 0;
+  }
+}
+
+.conduit-beam-x {
+  animation: conduit-slide-x 5.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  will-change: transform, opacity;
+}
+
+/* Subtle monochrome liquid sheen tracking pointer inside sharp architectural cells */
+.liquid-cell {
+  position: relative;
+  overflow: hidden;
+  transition: border-color 160ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 160ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.liquid-cell::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 200ms cubic-bezier(0.16, 1, 0.3, 1);
+  background: radial-gradient(
+    360px circle at var(--pointer-x, 50%) var(--pointer-y, 50%),
+    rgba(255, 255, 255, 0.06),
+    rgba(91, 124, 250, 0.05) 35%,
+    transparent 68%
+  );
+}
+
+.liquid-cell:hover::before {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .conduit-beam-x,
+  .marquee-track {
+    animation: none;
+  }
+  .ruler-digit-col {
+    transition: none;
+  }
+}
