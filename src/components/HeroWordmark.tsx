@@ -12,25 +12,18 @@ function DBSutraMonogram() {
       aria-hidden="true"
       className="inline-block h-[0.76em] w-[0.76em] align-[-0.04em]"
     >
-      <rect x="2" y="2" width="36" height="36" stroke="#FFFFFF" strokeWidth="2.2" />
+      <rect x="2" y="2" width="36" height="36" stroke="currentColor" strokeWidth="2.2" />
       <path
         d="M12.5 10V30M12.5 10H20.5C25.5 10 28.5 13.8 28.5 20C28.5 26.2 25.5 30 20.5 30H12.5"
-        stroke="#FFFFFF"
+        stroke="currentColor"
         strokeWidth="2.6"
         strokeLinejoin="round"
       />
-      <rect x="30.5" y="30.5" width="7.5" height="7.5" fill="#5B7CFA" />
+      <rect x="30.5" y="30.5" width="7.5" height="7.5" fill="var(--accent)" />
     </svg>
   );
 }
 
-/**
- * Architectural blade-unveil wordmark:
- * - Centered architectural `[D]` monogram lands first (`0.00s -> 0.16s`).
- * - Monogram glides to slot 0 while `B S U T R A` emerges smoothly from behind
- *   its right blade edge (`0.16s -> 0.62s`), always horizontally centered.
- * - After settling, individual letters respond playfully to cursor hover nudges.
- */
 export function HeroWordmark() {
   const boxRef = useRef<HTMLDivElement>(null);
   const letterRefs = useRef<(HTMLSpanElement | null)[]>([]);
@@ -119,11 +112,11 @@ export function HeroWordmark() {
       <div
         role="img"
         aria-label="DBSUTRA"
-        className={`relative whitespace-pre font-display font-bold tracking-[-0.03em] text-white select-none ${
+        className={`relative whitespace-pre font-display font-bold tracking-[-0.03em] text-[var(--ink-strong)] select-none ${
           settled ? 'pointer-events-auto' : 'pointer-events-none'
         }`}
         style={{
-          fontSize: 'clamp(2.5rem, 11.5cqw, 6.2rem)',
+          fontSize: 'clamp(2.4rem, 10.5cqw, 5.8rem)',
           lineHeight: 1,
         }}
       >
@@ -135,12 +128,12 @@ export function HeroWordmark() {
             }}
             aria-hidden="true"
             className={`inline-block text-center transition-transform duration-150 ease-out ${
-              settled ? 'hover:-translate-y-1.5 hover:text-[#5B7CFA]' : ''
+              settled ? 'hover:-translate-y-1.5 hover:text-[var(--accent)]' : ''
             }`}
             style={{
               ...(idx === 0 ? { paddingRight: '0.11em' } : null),
               willChange: 'transform, opacity',
-              textShadow: '0 2px 24px rgba(0,0,0,0.9)',
+              textShadow: '0 4px 28px var(--hero-scrim-mid)',
             }}
           >
             {idx === 0 ? <DBSutraMonogram /> : ch}

@@ -5,8 +5,13 @@ import {
   RELEASE_VERSION,
   SHA256SUMS_URL,
 } from '../utils/osDetect';
+import type { SiteThemeId } from '../utils/themes';
+import { ThemeSwitcher } from './ThemeSwitcher';
 
 interface SiteFooterProps {
+  themeId: SiteThemeId;
+  resolvedScheme: 'dark' | 'light';
+  onChangeTheme: (next: SiteThemeId) => void;
   onNavigate: (sectionId: string) => void;
 }
 
@@ -17,18 +22,18 @@ const FOOTER_COLUMNS: {
   {
     heading: 'Workbench',
     links: [
-      { label: 'Supported Engines', href: '#engines', sectionId: 'engines' },
-      { label: 'UI & Security', href: '#security', sectionId: 'security' },
+      { label: '11 Supported Engines', href: '#engines', sectionId: 'engines' },
+      { label: 'Customize & Controls', href: '#security', sectionId: 'security' },
       { label: 'Engine Architecture', href: '#architecture', sectionId: 'architecture' },
-      { label: '3D Pipeline', href: '#pipeline', sectionId: 'pipeline' },
+      { label: 'Interactive Pipeline', href: '#pipeline', sectionId: 'pipeline' },
     ],
   },
   {
     heading: 'Platform',
     links: [
-      { label: 'Open-Source Crates', href: '#crates', sectionId: 'crates' },
+      { label: 'Workspace Crates', href: '#crates', sectionId: 'crates' },
       { label: 'Ownership Charter', href: '#ownership', sectionId: 'ownership' },
-      { label: 'Silicon Benchmarks', href: '#benchmarks', sectionId: 'benchmarks' },
+      { label: 'Architecture Comparison', href: '#benchmarks', sectionId: 'benchmarks' },
       { label: 'Technical FAQ', href: '#faq', sectionId: 'faq' },
     ],
   },
@@ -64,13 +69,17 @@ const FOOTER_COLUMNS: {
   },
 ];
 
-export function SiteFooter({ onNavigate }: SiteFooterProps) {
+export function SiteFooter({
+  themeId,
+  resolvedScheme,
+  onChangeTheme,
+  onNavigate,
+}: SiteFooterProps) {
   return (
-    <footer className="border-t border-white/[0.14] bg-black">
-      <div className="mx-auto max-w-[1120px] border-x border-white/[0.14]">
-        <div className="grid gap-px bg-white/[0.14] md:grid-cols-4 lg:grid-cols-[2fr_1fr_1fr_1fr_1fr]">
-          {/* Wide Brand Column matching ArtCraft site-footer.tsx */}
-          <div className="flex flex-col justify-between bg-black p-6 md:col-span-4 md:p-10 lg:col-span-1">
+    <footer className="border-t border-[var(--hairline)] bg-[var(--canvas)]">
+      <div className="mx-auto max-w-[1280px] border-x border-[var(--hairline)]">
+        <div className="grid gap-px bg-[var(--hairline)] md:grid-cols-4 lg:grid-cols-[2fr_1fr_1fr_1fr_1fr]">
+          <div className="flex flex-col justify-between bg-[var(--canvas)] p-7 md:col-span-4 md:p-10 lg:col-span-1">
             <div>
               <a
                 href="#top"
@@ -78,7 +87,7 @@ export function SiteFooter({ onNavigate }: SiteFooterProps) {
                   e.preventDefault();
                   onNavigate('top');
                 }}
-                className="inline-flex items-center gap-3 text-white hover:opacity-80 transition-opacity"
+                className="inline-flex items-center gap-3 text-[var(--ink-strong)] hover:opacity-80 transition-opacity"
               >
                 <svg
                   width="24"
@@ -88,43 +97,53 @@ export function SiteFooter({ onNavigate }: SiteFooterProps) {
                   aria-hidden="true"
                   className="shrink-0"
                 >
-                  <rect x="1" y="1" width="22" height="22" stroke="#FFFFFF" strokeWidth="1.5" />
+                  <rect x="1" y="1" width="22" height="22" stroke="currentColor" strokeWidth="1.5" />
                   <path
                     d="M7 6V18M7 6H12.5C15.5 6 17.5 8.2 17.5 12C17.5 15.8 15.5 18 12.5 18H7"
-                    stroke="#FFFFFF"
+                    stroke="currentColor"
                     strokeWidth="1.75"
                     strokeLinejoin="round"
                   />
-                  <rect x="19" y="19" width="4" height="4" fill="#5B7CFA" />
+                  <rect x="19" y="19" width="4" height="4" fill="var(--accent)" />
                 </svg>
                 <span className="font-mono text-sm font-bold tracking-[0.16em] uppercase">
                   DBSUTRA
                 </span>
               </a>
 
-              <p className="mt-4 max-w-xs text-sm leading-relaxed text-[#9A9A9A]">
-                Open-source, 42 MB universal database client built entirely in Rust with GPUI across
-                PostgreSQL, MySQL, MongoDB, ClickHouse, SQLite, Valkey, Redis, and Turso.
+              <p className="mt-4 max-w-xs text-sm leading-relaxed text-[var(--ink-muted)]">
+                Open-source desktop database IDE built in Rust with GPUI across PostgreSQL, MySQL,
+                MariaDB, SQLite, libSQL, DuckDB, MongoDB, Redis, Valkey, ClickHouse, and SQL Server.
               </p>
             </div>
 
-            <div className="mt-6 flex flex-col gap-1.5">
-              <a
-                href="mailto:dropmail.amit@gmail.com"
-                className="hud-label text-[#737373] hover:text-white transition-colors"
-              >
-                dropmail.amit@gmail.com
-              </a>
-              <span className="hud-label text-[#5B7CFA] tabular-nums">
-                Release v{RELEASE_VERSION}
-              </span>
+            <div className="mt-7 space-y-3">
+              <div className="max-w-[230px]">
+                <ThemeSwitcher
+                  themeId={themeId}
+                  resolvedScheme={resolvedScheme}
+                  onChangeTheme={onChangeTheme}
+                  compact
+                />
+              </div>
+              <div className="flex flex-col gap-1 pt-1">
+                <a
+                  href="mailto:dropmail.amit@gmail.com"
+                  className="hud-label text-[var(--ink-faint)] hover:text-[var(--ink-strong)] transition-colors"
+                >
+                  dropmail.amit@gmail.com
+                </a>
+                <span className="hud-label text-[var(--accent)] tabular-nums">
+                  Release v{RELEASE_VERSION} (Beta)
+                </span>
+              </div>
             </div>
           </div>
 
           {FOOTER_COLUMNS.map((col) => (
-            <nav key={col.heading} aria-label={col.heading} className="bg-black p-6 md:p-8">
-              <p className="hud-label text-[#737373]">{col.heading}</p>
-              <ul className="mt-4 flex flex-col gap-2.5 text-sm">
+            <nav key={col.heading} aria-label={col.heading} className="bg-[var(--canvas)] p-7 md:p-9">
+              <p className="hud-label text-[var(--ink-faint)]">{col.heading}</p>
+              <ul className="mt-5 flex flex-col gap-3 text-sm">
                 {col.links.map((link) => (
                   <li key={link.label}>
                     {link.sectionId ? (
@@ -134,7 +153,7 @@ export function SiteFooter({ onNavigate }: SiteFooterProps) {
                           e.preventDefault();
                           onNavigate(link.sectionId!);
                         }}
-                        className="text-[#9A9A9A] hover:text-white transition-colors"
+                        className="text-[var(--ink-muted)] hover:text-[var(--ink-strong)] transition-colors"
                       >
                         {link.label}
                       </a>
@@ -143,7 +162,7 @@ export function SiteFooter({ onNavigate }: SiteFooterProps) {
                         href={link.href}
                         target={link.external ? '_blank' : undefined}
                         rel={link.external ? 'noopener noreferrer' : undefined}
-                        className="text-[#9A9A9A] hover:text-white transition-colors"
+                        className="text-[var(--ink-muted)] hover:text-[var(--ink-strong)] transition-colors"
                       >
                         {link.label}
                       </a>
@@ -155,11 +174,13 @@ export function SiteFooter({ onNavigate }: SiteFooterProps) {
           ))}
         </div>
 
-        <div className="flex flex-col gap-2 border-t border-white/[0.14] px-6 py-4 md:flex-row md:items-center md:justify-between md:px-10">
-          <p className="hud-label text-[#737373]">
-            &copy; {new Date().getFullYear()} Amit Anand
+        <div className="flex flex-col gap-2 border-t border-[var(--hairline)] px-6 py-5 md:flex-row md:items-center md:justify-between md:px-10">
+          <p className="hud-label text-[var(--ink-faint)]">
+            &copy; {new Date().getFullYear()} Amit Anand (Unstring)
           </p>
-          <p className="hud-label text-[#737373]">Free &amp; open source · Apache-2.0</p>
+          <p className="hud-label text-[var(--ink-faint)]">
+            Free &amp; open source · Apache-2.0
+          </p>
         </div>
       </div>
     </footer>

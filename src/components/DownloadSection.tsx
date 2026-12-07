@@ -85,31 +85,29 @@ export function DownloadSection({ env }: DownloadSectionProps) {
       <SectionEyebrow
         index="09"
         label="Available Everywhere"
-        annotation={`Release v${RELEASE_VERSION} · Reproducible signed builds`}
+        annotation={`Beta v${RELEASE_VERSION} · macOS, Linux & Windows installers`}
       />
 
-      {/* ArtCraft-inspired centered monumental closing lead-in */}
-      <div className="border-b border-white/[0.14] bg-black/80 px-5 pt-20 pb-14 text-center sm:px-6 md:pt-24 md:pb-16 lg:px-10">
-        <p className="hud-label text-[#737373]">Free · Open source · Zero telemetry</p>
+      <div className="border-b border-[var(--hairline)] bg-[var(--surface-sunken)]/85 px-6 pt-20 pb-14 text-center sm:px-10 md:pt-24 md:pb-16 lg:px-12">
+        <p className="hud-label text-[var(--ink-faint)]">Open source · Apache-2.0 · Beta Release</p>
         <h2
           data-reveal
-          className="mx-auto mt-5 max-w-4xl font-display text-4xl font-semibold leading-[0.98] tracking-[-0.04em] text-white sm:text-5xl md:text-6xl"
+          className="mx-auto mt-5 max-w-4xl font-display text-4xl font-semibold leading-[1.02] tracking-[-0.04em] text-[var(--ink-strong)] sm:text-5xl md:text-6xl"
         >
-          Query <span className="italic font-normal text-[#5B7CFA]">native</span>, everywhere.
+          Query <span className="italic font-normal text-[var(--accent)]">native</span>, everywhere.
         </h2>
-        <p data-reveal className="mx-auto mt-4 max-w-xl text-sm sm:text-base leading-relaxed text-[#9A9A9A]">
-          Auto-detected DB client binary for{' '}
-          <span className="font-medium text-white">
+        <p data-reveal className="mx-auto mt-4 max-w-xl text-sm sm:text-base leading-relaxed text-[var(--ink-muted)]">
+          Auto-detected installer for{' '}
+          <span className="font-medium text-[var(--ink-strong)]">
             {env.osLabel} ({env.archLabel})
           </span>
-          . Signed, air-gap ready installers with all 8 wire drivers compiled in.
+          . Native cross-platform packages with all 11 engines compiled in.
         </p>
 
         <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-          {/* Sharp 0px OS Selector */}
           <div className="max-w-full overflow-x-auto">
             <div
-              className="inline-flex items-center border border-white/[0.18] bg-black"
+              className="inline-flex items-center border border-[var(--hairline-strong)] bg-[var(--canvas)]"
               role="tablist"
               aria-label="Target operating system"
             >
@@ -122,10 +120,10 @@ export function DownloadSection({ env }: DownloadSectionProps) {
                     role="tab"
                     aria-selected={selected}
                     onClick={() => handleSelectOs(tab.id)}
-                    className={`px-4 py-2 font-mono text-xs transition-colors whitespace-nowrap shrink-0 cursor-pointer border-r last:border-r-0 border-white/[0.14] ${
+                    className={`px-4 py-2 font-mono text-xs transition-colors whitespace-nowrap shrink-0 cursor-pointer border-r last:border-r-0 border-[var(--hairline)] ${
                       selected
-                        ? 'bg-white text-black font-semibold'
-                        : 'bg-black text-[#8A8A8A] hover:text-white'
+                        ? 'bg-[var(--cta-bg)] text-[var(--cta-ink)] font-semibold'
+                        : 'text-[var(--ink-muted)] hover:text-[var(--ink-strong)]'
                     }`}
                   >
                     {tab.label}
@@ -135,10 +133,9 @@ export function DownloadSection({ env }: DownloadSectionProps) {
             </div>
           </div>
 
-          {/* Sharp 0px Architecture Selector */}
           <div className="max-w-full overflow-x-auto">
             <div
-              className="inline-flex items-center border border-white/[0.18] bg-black"
+              className="inline-flex items-center border border-[var(--hairline-strong)] bg-[var(--canvas)]"
               role="group"
               aria-label="CPU architecture"
             >
@@ -161,10 +158,10 @@ export function DownloadSection({ env }: DownloadSectionProps) {
                       setUserOverrodeOs(true);
                       setSelectedArch(arch);
                     }}
-                    className={`px-3.5 py-2 font-mono text-xs transition-colors whitespace-nowrap shrink-0 cursor-pointer border-r last:border-r-0 border-white/[0.14] ${
+                    className={`px-3.5 py-2 font-mono text-xs transition-colors whitespace-nowrap shrink-0 cursor-pointer border-r last:border-r-0 border-[var(--hairline)] ${
                       selected
-                        ? 'bg-white text-black font-semibold'
-                        : 'bg-black text-[#8A8A8A] hover:text-white'
+                        ? 'bg-[var(--cta-bg)] text-[var(--cta-ink)] font-semibold'
+                        : 'text-[var(--ink-muted)] hover:text-[var(--ink-strong)]'
                     }`}
                   >
                     {label}
@@ -176,12 +173,10 @@ export function DownloadSection({ env }: DownloadSectionProps) {
         </div>
       </div>
 
-      <div className="px-5 py-14 sm:px-6 md:py-20 lg:px-10">
-
-        {/* Platform Metadata Hairline Bar */}
-        <div className="mb-8 flex flex-wrap items-center justify-between gap-4 border-y border-white/[0.14] py-4 font-mono text-xs text-[#8A8A8A]">
+      <div className="px-6 py-16 sm:px-10 md:py-20 lg:px-12">
+        <div className="mb-8 flex flex-wrap items-center justify-between gap-4 border-y border-[var(--hairline)] py-4 font-mono text-xs text-[var(--ink-muted)]">
           <div className="flex flex-wrap items-center gap-3">
-            <span className="font-semibold text-white">{platform.name} Target</span>
+            <span className="font-semibold text-[var(--ink-strong)]">{platform.name} Target</span>
             <span aria-hidden="true">/</span>
             <span>GPU Backend: {platform.gpuApi}</span>
             <span aria-hidden="true">/</span>
@@ -191,74 +186,74 @@ export function DownloadSection({ env }: DownloadSectionProps) {
             href={SHA256SUMS_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-[#5B7CFA] hover:text-white transition-colors whitespace-nowrap shrink-0"
+            className="text-[var(--accent)] hover:text-[var(--ink-strong)] transition-colors whitespace-nowrap shrink-0"
           >
             Download SHA256SUMS.txt
           </a>
         </div>
 
-        {/* Sharp 0px Flush Artifact Matrix (AutoAnimate controlled) */}
         <div
           ref={artifactListRef}
           data-testid="download-artifact-grid"
-          className="relative grid grid-cols-1 md:grid-cols-3 border-t border-l border-white/[0.16] bg-black"
+          className="relative grid grid-cols-1 gap-5 md:grid-cols-3"
         >
-          <span aria-hidden="true" className="grid-crosshair -top-[4px] -left-[4px]" />
-          <span aria-hidden="true" className="grid-crosshair -top-[4px] -right-[4px]" />
-          <span aria-hidden="true" className="grid-crosshair -bottom-[4px] -left-[4px]" />
-          <span aria-hidden="true" className="grid-crosshair -bottom-[4px] -right-[4px]" />
-
           {artifacts.map((artifact) => {
             const isRecommended = artifact.arch === selectedArch && artifact.primary;
             return (
               <div
                 key={artifact.id}
-                className={`flex flex-col justify-between border-r border-b border-white/[0.16] p-6 sm:p-7 transition-colors ${
-                  isRecommended ? 'bg-[#080808]' : 'bg-[#030303]'
+                className={`flex flex-col justify-between border p-7 sm:p-8 transition-colors ${
+                  isRecommended
+                    ? 'border-[var(--accent)] bg-[var(--surface-elevated)]'
+                    : 'border-[var(--hairline)] bg-[var(--surface)]'
                 }`}
               >
                 <div>
-                  <div className="flex items-center justify-between gap-2 font-mono text-xs text-[#737373] mb-3">
-                    <span className="uppercase text-white">{artifact.arch}</span>
+                  <div className="flex items-center justify-between gap-2 font-mono text-xs text-[var(--ink-faint)] mb-3">
+                    <span className="uppercase text-[var(--ink-strong)]">{artifact.arch}</span>
                     {isRecommended && (
-                      <span className="text-[#34D399]">Recommended</span>
+                      <span className="text-[var(--success)] font-semibold">Recommended</span>
                     )}
                   </div>
 
-                  <h3 className="text-lg font-semibold text-white">{artifact.format}</h3>
-                  <p className="mt-1.5 font-mono text-xs text-[#8A8A8A] break-all">
+                  <h3 className="text-lg font-semibold text-[var(--ink-strong)]">{artifact.format}</h3>
+                  <p className="mt-1.5 font-mono text-xs text-[var(--ink-muted)] break-all">
                     {artifact.filename}
                   </p>
 
-                  <dl className="mt-5 grid grid-cols-2 gap-3 border-t border-white/[0.12] pt-4 text-xs">
+                  <dl className="mt-5 grid grid-cols-2 gap-3 border-t border-[var(--hairline)] pt-4 text-xs">
                     <div>
-                      <dt className="font-mono text-[11px] text-[#737373]">Installer Size</dt>
-                      <dd className="mt-0.5 font-mono text-white tabular-nums">{artifact.sizeMb}</dd>
+                      <dt className="font-mono text-[11px] text-[var(--ink-faint)]">Size</dt>
+                      <dd className="mt-0.5 font-mono text-[var(--ink-strong)] tabular-nums">
+                        {artifact.sizeMb}
+                      </dd>
                     </div>
                     <div>
-                      <dt className="font-mono text-[11px] text-[#737373]">Graphics API</dt>
-                      <dd className="mt-0.5 font-mono text-white">{artifact.gpuBackend}</dd>
+                      <dt className="font-mono text-[11px] text-[var(--ink-faint)]">Graphics API</dt>
+                      <dd className="mt-0.5 font-mono text-[var(--ink-strong)]">
+                        {artifact.gpuBackend}
+                      </dd>
                     </div>
                     <div className="col-span-2">
-                      <dt className="font-mono text-[11px] text-[#737373]">Compatibility</dt>
-                      <dd className="mt-0.5 text-[#C4C4C4]">{artifact.minOsVersion}</dd>
+                      <dt className="font-mono text-[11px] text-[var(--ink-faint)]">Compatibility</dt>
+                      <dd className="mt-0.5 text-[var(--ink-muted)]">{artifact.minOsVersion}</dd>
                     </div>
                   </dl>
                 </div>
 
-                <div className="mt-6 flex items-center gap-2 pt-2">
+                <div className="mt-7 flex items-center gap-2.5 pt-2">
                   <a
                     href={artifact.downloadPath}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className={`inline-flex flex-1 min-h-[42px] items-center justify-center gap-2 rounded-none px-4 py-2 font-mono text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
+                    className={`inline-flex flex-1 min-h-[42px] items-center justify-center gap-2 px-4 py-2 font-mono text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
                       isRecommended
-                        ? 'bg-white text-black hover:bg-[#E5E5E5]'
-                        : 'border border-white/[0.22] bg-black text-white hover:border-white hover:bg-white/[0.06]'
+                        ? 'bg-[var(--cta-bg)] text-[var(--cta-ink)] hover:bg-[var(--cta-hover)]'
+                        : 'border border-[var(--hairline-strong)] bg-[var(--canvas)] text-[var(--ink-strong)] hover:border-[var(--accent)]'
                     }`}
                   >
                     <ArrowDownToLine
-                      className={`h-3.5 w-3.5 ${isRecommended ? 'text-[#5B7CFA]' : 'text-white'}`}
+                      className={`h-3.5 w-3.5 ${isRecommended ? 'text-[var(--accent)]' : 'text-current'}`}
                       aria-hidden="true"
                     />
                     <span>Download</span>
@@ -268,9 +263,9 @@ export function DownloadSection({ env }: DownloadSectionProps) {
                     type="button"
                     onClick={() => setInspectArtifact(artifact)}
                     aria-label={`Verify SHA-256 checksum for ${artifact.filename}`}
-                    className="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-none border border-white/[0.18] bg-black px-3 py-2 font-mono text-xs font-medium text-[#D4D4D4] hover:border-white/50 hover:text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                    className="inline-flex min-h-[42px] items-center justify-center gap-1.5 border border-[var(--hairline)] bg-[var(--canvas)] px-3 py-2 font-mono text-xs font-medium text-[var(--ink)] hover:border-[var(--hairline-strong)] hover:text-[var(--ink-strong)] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                   >
-                    <ShieldCheck className="h-3.5 w-3.5 text-[#34D399]" aria-hidden="true" />
+                    <ShieldCheck className="h-3.5 w-3.5 text-[var(--success)]" aria-hidden="true" />
                     <span>SHA-256</span>
                   </button>
                 </div>
@@ -279,18 +274,17 @@ export function DownloadSection({ env }: DownloadSectionProps) {
           })}
         </div>
 
-        {/* Sharp 0px Package Manager CLI Switcher */}
-        <div className="mt-8 border border-white/[0.16] bg-[#050505] p-6 sm:p-7">
+        <div className="mt-10 border border-[var(--hairline)] bg-[var(--surface)] p-7 sm:p-8">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <h3 className="text-base font-semibold text-white">
-                Install via package manager ({platform.name})
+              <h3 className="text-base font-semibold text-[var(--ink-strong)]">
+                Install via CLI or Cargo ({platform.name})
               </h3>
-              <p className="mt-1 text-xs text-[#8A8A8A]">{activePm.note}</p>
+              <p className="mt-1 text-xs text-[var(--ink-muted)]">{activePm.note}</p>
             </div>
 
             <div
-              className="inline-flex items-center border border-white/[0.16] bg-black"
+              className="inline-flex items-center border border-[var(--hairline)] bg-[var(--canvas)]"
               role="tablist"
               aria-label="Package managers"
             >
@@ -303,10 +297,10 @@ export function DownloadSection({ env }: DownloadSectionProps) {
                     role="tab"
                     aria-selected={selected}
                     onClick={() => setSelectedPmIndex(idx)}
-                    className={`px-3.5 py-2 font-mono text-xs transition-colors whitespace-nowrap shrink-0 cursor-pointer border-r last:border-r-0 border-white/[0.14] ${
+                    className={`px-3.5 py-2 font-mono text-xs transition-colors whitespace-nowrap shrink-0 cursor-pointer border-r last:border-r-0 border-[var(--hairline)] ${
                       selected
-                        ? 'bg-white text-black font-semibold'
-                        : 'bg-black text-[#8A8A8A] hover:text-white'
+                        ? 'bg-[var(--cta-bg)] text-[var(--cta-ink)] font-semibold'
+                        : 'text-[var(--ink-muted)] hover:text-[var(--ink-strong)]'
                     }`}
                   >
                     {pm.label}
@@ -318,14 +312,14 @@ export function DownloadSection({ env }: DownloadSectionProps) {
 
           <div
             ref={pmBoxRef}
-            className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border border-white/[0.14] bg-black px-4 py-3.5"
+            className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border border-[var(--hairline)] bg-[var(--code-bg)] px-4 py-3.5"
           >
             <div className="flex items-center gap-2.5 overflow-x-auto">
-              <Terminal className="h-4 w-4 text-[#34D399] shrink-0" aria-hidden="true" />
+              <Terminal className="h-4 w-4 text-[var(--success)] shrink-0" aria-hidden="true" />
               <code
                 key={activePm.command}
                 data-testid="package-manager-command"
-                className="font-mono text-sm text-white select-all whitespace-nowrap"
+                className="font-mono text-sm text-[var(--ink-strong)] select-all whitespace-nowrap"
               >
                 {activePm.command}
               </code>
@@ -335,12 +329,12 @@ export function DownloadSection({ env }: DownloadSectionProps) {
               type="button"
               onClick={() => handleCopy(activePm.command, activePm.id)}
               aria-label={`Copy ${activePm.label} command`}
-              className="inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-none border border-white/[0.2] bg-white/[0.04] px-3.5 py-2 font-mono text-xs font-medium text-white hover:border-white/50 hover:bg-white/[0.1] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="inline-flex min-h-[38px] items-center justify-center gap-1.5 border border-[var(--hairline)] bg-[var(--surface)] px-3.5 py-2 font-mono text-xs font-medium text-[var(--ink-strong)] hover:border-[var(--hairline-strong)] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               {copiedId === activePm.id ? (
                 <>
-                  <Check className="h-3.5 w-3.5 text-[#34D399]" aria-hidden="true" />
-                  <span className="text-[#34D399]">Copied</span>
+                  <Check className="h-3.5 w-3.5 text-[var(--success)]" aria-hidden="true" />
+                  <span className="text-[var(--success)]">Copied</span>
                 </>
               ) : (
                 <>
@@ -353,17 +347,16 @@ export function DownloadSection({ env }: DownloadSectionProps) {
         </div>
       </div>
 
-      {/* Sharp 0px Checksum Verification Modal */}
       {inspectArtifact && (
         <div
           role="dialog"
           aria-modal="true"
           aria-labelledby="checksum-dialog-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/82 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--canvas)]/82 backdrop-blur-sm p-4"
           onClick={() => setInspectArtifact(null)}
         >
           <div
-            className="glass-panel relative w-full max-w-xl rounded-none p-6 sm:p-7"
+            className="glass-panel relative w-full max-w-xl p-6 sm:p-8"
             onClick={(e) => e.stopPropagation()}
           >
             <span aria-hidden="true" className="grid-crosshair -top-[4px] -left-[4px]" />
@@ -373,10 +366,10 @@ export function DownloadSection({ env }: DownloadSectionProps) {
 
             <div className="flex items-start justify-between gap-4">
               <div>
-                <p className="font-mono text-xs text-[#34D399]">Reproducible Build Verification</p>
+                <p className="font-mono text-xs text-[var(--success)]">Release Verification</p>
                 <h3
                   id="checksum-dialog-title"
-                  className="mt-1 font-mono text-base font-semibold text-white"
+                  className="mt-1 font-mono text-base font-semibold text-[var(--ink-strong)]"
                 >
                   {inspectArtifact.filename}
                 </h3>
@@ -385,7 +378,7 @@ export function DownloadSection({ env }: DownloadSectionProps) {
                 type="button"
                 onClick={() => setInspectArtifact(null)}
                 aria-label="Close checksum dialog"
-                className="inline-flex h-9 w-9 items-center justify-center rounded-none border border-white/[0.18] bg-black text-white hover:border-white/50 cursor-pointer"
+                className="inline-flex h-9 w-9 items-center justify-center border border-[var(--hairline)] bg-[var(--surface)] text-[var(--ink-strong)] hover:border-[var(--hairline-strong)] cursor-pointer"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -393,22 +386,22 @@ export function DownloadSection({ env }: DownloadSectionProps) {
 
             <div className="mt-5 space-y-4">
               <div>
-                <div className="font-mono text-xs text-[#7A7A7A] mb-1.5">SHA-256 Digest</div>
-                <div className="border border-white/[0.14] bg-black p-3 font-mono text-xs text-white break-all select-all">
+                <div className="font-mono text-xs text-[var(--ink-faint)] mb-1.5">SHA-256 Digest</div>
+                <div className="border border-[var(--hairline)] bg-[var(--code-bg)] p-3 font-mono text-xs text-[var(--ink-strong)] break-all select-all">
                   {inspectArtifact.sha256}
                 </div>
               </div>
 
               <div>
-                <div className="font-mono text-xs text-[#7A7A7A] mb-1.5">Verify locally</div>
-                <div className="flex items-center justify-between gap-3 border border-white/[0.14] bg-black p-3">
-                  <code className="font-mono text-xs text-[#D4D4D4] overflow-x-auto whitespace-nowrap">
+                <div className="font-mono text-xs text-[var(--ink-faint)] mb-1.5">Verify locally</div>
+                <div className="flex items-center justify-between gap-3 border border-[var(--hairline)] bg-[var(--code-bg)] p-3">
+                  <code className="font-mono text-xs text-[var(--ink)] overflow-x-auto whitespace-nowrap">
                     {verifyCmd}
                   </code>
                   <button
                     type="button"
                     onClick={() => handleCopy(verifyCmd, 'verify-cmd')}
-                    className="inline-flex items-center gap-1 rounded-none border border-white/[0.18] bg-white/[0.04] px-2.5 py-1 font-mono text-xs text-white hover:border-white/50 whitespace-nowrap shrink-0 cursor-pointer"
+                    className="inline-flex items-center gap-1 border border-[var(--hairline)] bg-[var(--surface)] px-2.5 py-1 font-mono text-xs text-[var(--ink-strong)] hover:border-[var(--hairline-strong)] whitespace-nowrap shrink-0 cursor-pointer"
                   >
                     {copiedId === 'verify-cmd' ? 'Copied' : 'Copy'}
                   </button>
@@ -416,24 +409,24 @@ export function DownloadSection({ env }: DownloadSectionProps) {
               </div>
             </div>
 
-            <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.12] pt-4 font-mono text-xs text-[#7A7A7A]">
+            <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--hairline)] pt-4 font-mono text-xs text-[var(--ink-faint)]">
               <span>Beta Release · v{RELEASE_VERSION}</span>
               <a
                 href={SHA256SUMS_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-[#5B7CFA] hover:text-white transition-colors"
+                className="text-[var(--accent)] hover:text-[var(--ink-strong)] transition-colors"
               >
                 Full SHA256SUMS.txt
               </a>
             </div>
-            <div className="mt-2 font-mono text-[11px] text-[#737373]">
+            <div className="mt-2 font-mono text-[11px] text-[var(--ink-faint)]">
               Release page:{' '}
               <a
                 href={GITHUB_RELEASE_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-[#A3A3A3] hover:text-white underline"
+                className="text-[var(--ink-muted)] hover:text-[var(--ink-strong)] underline"
               >
                 {GITHUB_RELEASE_URL}
               </a>

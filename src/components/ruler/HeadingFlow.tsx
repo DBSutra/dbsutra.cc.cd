@@ -373,7 +373,7 @@ export function HeadingFlow({
               e.preventDefault();
               onJumpToSection(s.id);
             }}
-            className="pointer-events-auto border border-white/[0.14] bg-black/90 px-2 py-0.5 font-mono text-[10px] tracking-[0.12em] uppercase text-[#8A8A8A] hover:border-white hover:text-white transition-colors"
+            className="pointer-events-auto border border-[var(--hairline)] bg-[var(--surface)]/95 px-2.5 py-1 font-mono text-[10px] tracking-[0.12em] uppercase text-[var(--ink-muted)] hover:border-[var(--hairline-strong)] hover:text-[var(--ink-strong)] transition-colors"
           >
             {s.label}
           </a>
@@ -400,7 +400,7 @@ export function HeadingFlow({
             opacity: 0,
             backdropFilter: 'blur(9px)',
             WebkitBackdropFilter: 'blur(9px)',
-            backgroundColor: 'rgba(0, 0, 0, 0.76)',
+            backgroundColor: 'var(--eyebrow-bg)',
             maskImage: poolMask('0%'),
             WebkitMaskImage: poolMask('0%'),
           }}
@@ -414,7 +414,7 @@ export function HeadingFlow({
             opacity: 0,
             backdropFilter: 'blur(9px)',
             WebkitBackdropFilter: 'blur(9px)',
-            backgroundColor: 'rgba(0, 0, 0, 0.76)',
+            backgroundColor: 'var(--eyebrow-bg)',
             maskImage: poolMask('100%'),
             WebkitMaskImage: poolMask('100%'),
           }}
@@ -452,14 +452,14 @@ export function HeadingFlow({
                     refs.letters[li] = el;
                   }}
                   aria-hidden="true"
-                  className="font-display font-semibold absolute top-0 left-0 whitespace-pre text-white select-none"
+                  className="font-display font-semibold absolute top-0 left-0 whitespace-pre text-[var(--ink-strong)] select-none"
                   style={{
                     fontSize: layout.headingPx,
                     lineHeight: 1,
                     opacity: 0,
                     letterSpacing: '-0.02em',
                     willChange: 'transform, opacity',
-                    textShadow: '0 0 4px #000000, 0 0 10px #000000',
+                    textShadow: '0 0 6px var(--canvas)',
                   }}
                 >
                   {ch}

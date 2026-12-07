@@ -22,9 +22,14 @@ import {
   GITHUB_RELEASE_URL,
   type DetectedEnvironment,
 } from '../utils/osDetect';
+import type { SiteThemeId } from '../utils/themes';
+import { ThemeSwitcher } from './ThemeSwitcher';
 
 interface NavbarProps {
   env: DetectedEnvironment;
+  themeId: SiteThemeId;
+  resolvedScheme: 'dark' | 'light';
+  onChangeTheme: (next: SiteThemeId) => void;
   onNavigate: (sectionId: string) => void;
 }
 
@@ -56,103 +61,108 @@ const MEGA_MENUS: Record<
     col1Heading: 'Database Workbench',
     col1Items: [
       {
-        title: '8 Native Wire Drivers',
-        description: 'PostgreSQL, MySQL, MongoDB, ClickHouse, SQLite, Valkey, Redis & Turso.',
+        title: '11 Built-In DB Drivers',
+        description:
+          'PostgreSQL, MySQL, MariaDB, SQLite, libSQL, DuckDB, MongoDB, Redis, Valkey, ClickHouse & SQL Server.',
         sectionId: 'engines',
         href: '#engines',
         icon: Database,
-        accent: 'text-[#5B7CFA]',
+        accent: 'text-[var(--accent)]',
       },
       {
-        title: 'UI & Zero-Trust Security',
-        description: 'Custom split panes, Vim chords, OS Keychain vaults & Ed25519 SSH.',
+        title: 'Customize Studio & Controls',
+        description:
+          '19 display themes, DataGrid type colors & alignment, column type toggle, and read-only locks.',
         sectionId: 'security',
         href: '#security',
         icon: Lock,
-        accent: 'text-[#34D399]',
+        accent: 'text-[var(--success)]',
       },
       {
-        title: '3D Morphing Pipeline',
-        description: 'Interactive GPU vertex arena from wire parser to encrypted vault.',
+        title: 'Interactive Stage Pipeline',
+        description:
+          'Walk through how wire decoders, row virtualization, GPUI shaders, and security fit together.',
         sectionId: 'pipeline',
         href: '#pipeline',
         icon: Layers,
-        accent: 'text-white',
+        accent: 'text-[var(--ink-strong)]',
       },
     ],
-    col2Heading: 'Engine & Benchmarks',
+    col2Heading: 'Engine Architecture',
     col2Items: [
       {
-        title: 'Native GPUI Engine Core',
-        description: 'Zero-copy row streaming over Metal 3, Vulkan 1.3 & DirectX 12.',
+        title: 'Native Rust + GPUI Core',
+        description: 'Hardware-rendered UI across Metal 3, Vulkan 1.3, and DirectX 12 with zero Electron.',
         sectionId: 'architecture',
         href: '#architecture',
         icon: Cpu,
-        accent: 'text-[#5B7CFA]',
+        accent: 'text-[var(--accent)]',
       },
       {
-        title: '42 MB Memory Telemetry',
-        description: 'Measured idle RAM & launch latency vs Electron & JVM clients.',
+        title: 'Runtime Comparison',
+        description: 'Compare Rust/GPUI native footprint against Electron and JVM database clients.',
         sectionId: 'benchmarks',
         href: '#benchmarks',
         icon: Cpu,
-        accent: 'text-[#34D399]',
+        accent: 'text-[var(--success)]',
       },
     ],
-    spotlightEyebrow: 'Universal DB Core',
-    spotlightTitle: 'Connect to SQL, OLAP, document, and RESP3 engines inside a 42 MB Rust shell.',
-    spotlightActionLabel: 'Inspect 8 DB engines',
+    spotlightEyebrow: 'Multi-Engine Rust IDE',
+    spotlightTitle:
+      'Explore relational SQL, analytical warehouses, document stores, and Redis/Valkey keyspaces in one native desktop workspace.',
+    spotlightActionLabel: 'Browse 11 engines',
     spotlightTarget: 'engines',
   },
   resources: {
     col1Heading: 'Open Source',
     col1Items: [
       {
-        title: 'Rust Driver & UI Crates',
-        description: 'Inspect dbsutra-wire, dbsutra-vault, dbsutra-gpui, and WGSL shaders.',
+        title: 'Workspace Crates & Rhai',
+        description:
+          'Inspect dbsutra-core, dbsutra-drivers, dbsutra-extensions, dbsutra-ui, and dbsutra-app.',
         sectionId: 'crates',
         href: '#crates',
         icon: Box,
-        accent: 'text-[#5B7CFA]',
+        accent: 'text-[var(--accent)]',
       },
       {
-        title: 'Ownership & Privacy Charter',
-        description: 'Apache-2.0 & MIT licensed with air-gap mode and zero phone-home.',
+        title: 'Local Ownership Charter',
+        description: 'Apache-2.0 open source with offline-first execution and zero telemetry.',
         sectionId: 'ownership',
         href: '#ownership',
         icon: ShieldCheck,
-        accent: 'text-[#34D399]',
+        accent: 'text-[var(--success)]',
       },
       {
         title: 'Technical FAQ',
-        description: 'Answers on connection pooling, SSH bastions, WGSL themes & drivers.',
+        description: 'Answers on supported drivers, DDL synthesis, themes, and binary verification.',
         sectionId: 'faq',
         href: '#faq',
         icon: HelpCircle,
-        accent: 'text-white',
+        accent: 'text-[var(--ink-strong)]',
       },
     ],
     col2Heading: 'Verification & Builds',
     col2Items: [
       {
         title: 'All Platform Installers',
-        description: 'Native binaries for macOS, Linux, and Windows (v0.1.0-beta.1).',
+        description: `Native packages for macOS Universal, Linux, and Windows (v${RELEASE_VERSION}).`,
         sectionId: 'download',
         href: '#download',
         icon: ArrowDownToLine,
-        accent: 'text-[#5B7CFA]',
+        accent: 'text-[var(--accent)]',
       },
       {
         title: 'SHA256SUMS.txt',
-        description: 'Verify official release SHA-256 build digests.',
+        description: 'Verify official release SHA-256 checksums against downloaded installers.',
         href: SHA256SUMS_URL,
         icon: FileCheck2,
-        accent: 'text-[#34D399]',
+        accent: 'text-[var(--success)]',
       },
     ],
     spotlightEyebrow: `Beta v${RELEASE_VERSION}`,
-    spotlightTitle: 'Auto-detected installers ready for macOS Apple Silicon, Linux, and Windows.',
-    spotlightActionLabel: 'Open downloads matrix',
+    spotlightTitle: 'Prebuilt installers for macOS Apple Silicon & Intel, Linux, and Windows.',
+    spotlightActionLabel: 'Go to downloads',
     spotlightTarget: 'download',
   },
 };
@@ -165,12 +175,18 @@ const NAV_CELLS: (
 )[] = [
   { kind: 'mega', id: 'systems', label: 'Systems' },
   { kind: 'link', id: 'engines', label: 'Engines' },
-  { kind: 'link', id: 'security', label: 'Security' },
+  { kind: 'link', id: 'security', label: 'Customize' },
   { kind: 'link', id: 'pipeline', label: 'Pipeline' },
   { kind: 'mega', id: 'resources', label: 'Resources' },
 ];
 
-export function Navbar({ env, onNavigate }: NavbarProps) {
+export function Navbar({
+  env,
+  themeId,
+  resolvedScheme,
+  onChangeTheme,
+  onNavigate,
+}: NavbarProps) {
   const [scrolled, setScrolled] = useState(false);
   const [openMenu, setOpenMenu] = useState<MegaMenuId | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -232,39 +248,37 @@ export function Navbar({ env, onNavigate }: NavbarProps) {
     <div ref={navRootRef} onMouseLeave={scheduleClose} onMouseEnter={cancelClose}>
       <header
         id="site-nav"
-        className={`fixed top-0 inset-x-0 z-50 h-[48px] border-b transition-colors duration-150 ${
-          scrolled || openMenu
-            ? 'bg-black/95 border-white/[0.18] backdrop-blur-md'
-            : 'bg-black/90 border-white/[0.14] backdrop-blur-sm'
+        className={`fixed top-0 inset-x-0 z-50 h-[52px] border-b transition-colors duration-150 bg-[var(--nav-bg)] backdrop-blur-md ${
+          scrolled || openMenu ? 'border-[var(--hairline-strong)]' : 'border-[var(--hairline)]'
         }`}
       >
-        <div className="mx-auto flex h-full max-w-[1120px] items-stretch justify-between gap-8 border-x border-white/[0.14]">
-          {/* Zone 1: Crisp architectural wordmark cell */}
+        <div className="mx-auto flex h-full max-w-[1280px] items-stretch justify-between gap-4 lg:gap-8 border-x border-[var(--hairline)]">
+          {/* Brand emblem */}
           <a
             href="#top"
             onClick={(e) => {
               e.preventDefault();
               handleNavigate('top');
             }}
-            className="flex items-center gap-2.5 border-r border-white/[0.14] px-5 font-mono text-sm font-bold tracking-[0.16em] uppercase text-white whitespace-nowrap shrink-0 hover:bg-white/[0.04] transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#5B7CFA]"
+            className="flex items-center gap-2.5 border-r border-[var(--hairline)] px-5 lg:px-6 font-mono text-sm font-bold tracking-[0.16em] uppercase text-[var(--ink-strong)] whitespace-nowrap shrink-0 hover:bg-[var(--surface-elevated)] transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--accent)]"
           >
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <rect x="1" y="1" width="22" height="22" stroke="#FFFFFF" strokeWidth="1.75" />
+              <rect x="1" y="1" width="22" height="22" stroke="currentColor" strokeWidth="1.75" />
               <path
                 d="M7 6V18M7 6H12.5C15.5 6 17.5 8.2 17.5 12C17.5 15.8 15.5 18 12.5 18H7"
-                stroke="#FFFFFF"
+                stroke="currentColor"
                 strokeWidth="2"
                 strokeLinejoin="round"
               />
-              <rect x="19" y="19" width="4" height="4" fill="#5B7CFA" />
+              <rect x="19" y="19" width="4" height="4" fill="var(--accent)" />
             </svg>
             <span>DBSUTRA</span>
           </a>
 
-          {/* Zone 2: 5 concise single-line nav items with ArtCraft block inversion + mega menu triggers */}
+          {/* Navigation links */}
           <nav
             aria-label="Primary navigation"
-            className="hidden md:flex items-stretch gap-1 font-mono text-xs text-[#9A9A9A]"
+            className="hidden md:flex items-stretch gap-2 lg:gap-3 font-mono text-xs text-[var(--ink-muted)]"
           >
             {NAV_CELLS.map((cell) => {
               if (cell.kind === 'mega') {
@@ -280,15 +294,17 @@ export function Navbar({ env, onNavigate }: NavbarProps) {
                       setOpenMenu(cell.id);
                     }}
                     onClick={() => setOpenMenu(isOpen ? null : cell.id)}
-                    className={`group flex h-full items-center px-2.5 cursor-pointer whitespace-nowrap shrink-0 transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#5B7CFA] ${
-                      isOpen ? 'text-white' : 'text-[#9A9A9A] hover:text-white'
+                    className={`group flex h-full items-center px-2.5 cursor-pointer whitespace-nowrap shrink-0 transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--accent)] ${
+                      isOpen
+                        ? 'text-[var(--ink-strong)]'
+                        : 'text-[var(--ink-muted)] hover:text-[var(--ink-strong)]'
                     }`}
                   >
                     <span
-                      className={`inline-flex items-center gap-1.5 px-2 py-1 transition-colors ${
+                      className={`inline-flex items-center gap-1.5 px-2.5 py-1 transition-colors ${
                         isOpen
-                          ? 'bg-white text-black font-semibold'
-                          : 'group-hover:bg-white group-hover:text-black'
+                          ? 'bg-[var(--cta-bg)] text-[var(--cta-ink)] font-semibold'
+                          : 'group-hover:bg-[var(--cta-bg)] group-hover:text-[var(--cta-ink)]'
                       }`}
                     >
                       <span>{cell.label}</span>
@@ -315,9 +331,9 @@ export function Navbar({ env, onNavigate }: NavbarProps) {
                     e.preventDefault();
                     handleNavigate(cell.id);
                   }}
-                  className="group flex h-full items-center px-2.5 hover:text-white whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#5B7CFA]"
+                  className="group flex h-full items-center px-2.5 hover:text-[var(--ink-strong)] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--accent)]"
                 >
-                  <span className="px-2 py-1 transition-colors group-hover:bg-white group-hover:text-black">
+                  <span className="px-2.5 py-1 transition-colors group-hover:bg-[var(--cta-bg)] group-hover:text-[var(--cta-ink)]">
                     {cell.label}
                   </span>
                 </a>
@@ -325,17 +341,25 @@ export function Navbar({ env, onNavigate }: NavbarProps) {
             })}
           </nav>
 
-          {/* Zone 3: Single sharp primary action CTA + mobile drawer toggle */}
+          {/* Theme Switcher + Primary Download CTA + Mobile Drawer Trigger */}
           <div className="flex items-stretch shrink-0">
+            <div className="hidden md:flex items-stretch">
+              <ThemeSwitcher
+                themeId={themeId}
+                resolvedScheme={resolvedScheme}
+                onChangeTheme={onChangeTheme}
+              />
+            </div>
+
             <a
               href="#download"
               onClick={(e) => {
                 e.preventDefault();
                 handleNavigate('download');
               }}
-              className="hidden md:inline-flex items-center gap-2 border-l border-white/[0.14] bg-white px-5 font-mono text-xs font-semibold text-black transition-colors duration-150 hover:bg-[#E5E5E5] active:scale-[0.99] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#5B7CFA]"
+              className="hidden md:inline-flex items-center gap-2 border-l border-[var(--hairline)] bg-[var(--cta-bg)] px-5 lg:px-6 font-mono text-xs font-semibold text-[var(--cta-ink)] transition-colors duration-150 hover:bg-[var(--cta-hover)] active:scale-[0.99] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--accent)]"
             >
-              <ArrowDownToLine className="h-3.5 w-3.5 text-[#5B7CFA]" aria-hidden="true" />
+              <ArrowDownToLine className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
               <span>Download</span>
             </a>
 
@@ -345,7 +369,7 @@ export function Navbar({ env, onNavigate }: NavbarProps) {
               aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
               aria-expanded={mobileOpen}
               aria-controls="mobile-nav-drawer"
-              className="inline-flex md:hidden h-full w-12 items-center justify-center border-l border-white/[0.14] bg-black text-white transition-colors duration-150 hover:bg-white hover:text-black active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#5B7CFA]"
+              className="inline-flex md:hidden h-full w-13 items-center justify-center border-l border-[var(--hairline)] bg-[var(--canvas)] text-[var(--ink-strong)] transition-colors duration-150 hover:bg-[var(--cta-bg)] hover:text-[var(--cta-ink)] active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--accent)]"
             >
               {mobileOpen ? (
                 <X className="h-5 w-5" aria-hidden="true" />
@@ -356,7 +380,7 @@ export function Navbar({ env, onNavigate }: NavbarProps) {
           </div>
         </div>
 
-        {/* Desktop Architectural Mega Menu Panel */}
+        {/* Desktop Mega Menu */}
         <AnimatePresence>
           {openMenu && activeMega && (
             <motion.div
@@ -368,14 +392,15 @@ export function Navbar({ env, onNavigate }: NavbarProps) {
               exit={{ opacity: 0, y: -4 }}
               transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
               onMouseEnter={cancelClose}
-              className="hidden md:block border-b border-white/[0.16] bg-black/95 backdrop-blur-md shadow-[0_24px_48px_rgba(0,0,0,0.85)]"
+              className="hidden md:block border-b border-[var(--hairline)] bg-[var(--nav-bg)] backdrop-blur-md shadow-[0_24px_48px_rgba(0,0,0,0.35)]"
             >
-              <div className="mx-auto max-w-[1120px] border-x border-white/[0.14]">
-                <div className="grid grid-cols-12 gap-px bg-white/[0.14]">
-                  {/* Column 1 */}
-                  <div className="col-span-4 bg-black p-6">
-                    <p className="hud-label text-[#737373] mb-4">{activeMega.col1Heading}</p>
-                    <ul className="space-y-1.5">
+              <div className="mx-auto max-w-[1280px] border-x border-[var(--hairline)]">
+                <div className="grid grid-cols-12 gap-px bg-[var(--hairline)]">
+                  <div className="col-span-4 bg-[var(--canvas)] p-7">
+                    <p className="hud-label text-[var(--ink-faint)] mb-4">
+                      {activeMega.col1Heading}
+                    </p>
+                    <ul className="space-y-2">
                       {activeMega.col1Items.map((item) => {
                         const Icon = item.icon;
                         return (
@@ -390,17 +415,17 @@ export function Navbar({ env, onNavigate }: NavbarProps) {
                                   setOpenMenu(null);
                                 }
                               }}
-                              className="group flex items-start gap-3 border border-transparent p-2.5 transition-colors hover:border-white/[0.16] hover:bg-[#070707]"
+                              className="group flex items-start gap-3 border border-transparent p-3 transition-colors hover:border-[var(--hairline)] hover:bg-[var(--surface)]"
                             >
                               <Icon
-                                className={`mt-0.5 h-4 w-4 shrink-0 ${item.accent || 'text-white'}`}
+                                className={`mt-0.5 h-4 w-4 shrink-0 ${item.accent || 'text-[var(--ink-strong)]'}`}
                                 aria-hidden="true"
                               />
                               <div>
-                                <div className="font-mono text-xs font-semibold text-white group-hover:text-[#5B7CFA] transition-colors">
+                                <div className="font-mono text-xs font-semibold text-[var(--ink-strong)] group-hover:text-[var(--accent)] transition-colors">
                                   {item.title}
                                 </div>
-                                <div className="mt-0.5 text-xs text-[#8A8A8A] leading-relaxed">
+                                <div className="mt-1 text-xs text-[var(--ink-muted)] leading-relaxed">
                                   {item.description}
                                 </div>
                               </div>
@@ -411,10 +436,11 @@ export function Navbar({ env, onNavigate }: NavbarProps) {
                     </ul>
                   </div>
 
-                  {/* Column 2 */}
-                  <div className="col-span-4 bg-black p-6">
-                    <p className="hud-label text-[#737373] mb-4">{activeMega.col2Heading}</p>
-                    <ul className="space-y-1.5">
+                  <div className="col-span-4 bg-[var(--canvas)] p-7">
+                    <p className="hud-label text-[var(--ink-faint)] mb-4">
+                      {activeMega.col2Heading}
+                    </p>
+                    <ul className="space-y-2">
                       {activeMega.col2Items.map((item) => {
                         const Icon = item.icon;
                         return (
@@ -429,17 +455,17 @@ export function Navbar({ env, onNavigate }: NavbarProps) {
                                   setOpenMenu(null);
                                 }
                               }}
-                              className="group flex items-start gap-3 border border-transparent p-2.5 transition-colors hover:border-white/[0.16] hover:bg-[#070707]"
+                              className="group flex items-start gap-3 border border-transparent p-3 transition-colors hover:border-[var(--hairline)] hover:bg-[var(--surface)]"
                             >
                               <Icon
-                                className={`mt-0.5 h-4 w-4 shrink-0 ${item.accent || 'text-white'}`}
+                                className={`mt-0.5 h-4 w-4 shrink-0 ${item.accent || 'text-[var(--ink-strong)]'}`}
                                 aria-hidden="true"
                               />
                               <div>
-                                <div className="font-mono text-xs font-semibold text-white group-hover:text-[#5B7CFA] transition-colors">
+                                <div className="font-mono text-xs font-semibold text-[var(--ink-strong)] group-hover:text-[var(--accent)] transition-colors">
                                   {item.title}
                                 </div>
-                                <div className="mt-0.5 text-xs text-[#8A8A8A] leading-relaxed">
+                                <div className="mt-1 text-xs text-[var(--ink-muted)] leading-relaxed">
                                   {item.description}
                                 </div>
                               </div>
@@ -450,26 +476,27 @@ export function Navbar({ env, onNavigate }: NavbarProps) {
                     </ul>
                   </div>
 
-                  {/* Column 3: Architectural Spotlight Cell */}
-                  <div className="col-span-4 flex flex-col justify-between bg-[#050505] p-6">
+                  <div className="col-span-4 flex flex-col justify-between bg-[var(--surface)] p-7">
                     <div>
-                      <p className="hud-label text-[#5B7CFA]">{activeMega.spotlightEyebrow}</p>
-                      <p className="mt-3 font-display text-lg font-medium leading-snug tracking-tight text-white">
+                      <p className="hud-label text-[var(--accent)]">
+                        {activeMega.spotlightEyebrow}
+                      </p>
+                      <p className="mt-3 font-display text-lg font-medium leading-snug tracking-tight text-[var(--ink-strong)]">
                         {activeMega.spotlightTitle}
                       </p>
                     </div>
 
-                    <div className="mt-6 flex items-center justify-between border-t border-white/[0.12] pt-4">
-                      <span className="font-mono text-[11px] text-[#737373]">
+                    <div className="mt-6 flex items-center justify-between border-t border-[var(--hairline)] pt-4">
+                      <span className="font-mono text-[11px] text-[var(--ink-faint)]">
                         {env.osLabel} · {env.archLabel}
                       </span>
                       <button
                         type="button"
                         onClick={() => handleNavigate(activeMega.spotlightTarget)}
-                        className="inline-flex items-center gap-1.5 bg-white px-3.5 py-2 font-mono text-[11px] font-semibold text-black hover:bg-[#E5E5E5] transition-colors cursor-pointer"
+                        className="inline-flex items-center gap-1.5 bg-[var(--cta-bg)] px-4 py-2 font-mono text-[11px] font-semibold text-[var(--cta-ink)] hover:bg-[var(--cta-hover)] transition-colors cursor-pointer"
                       >
                         <span>{activeMega.spotlightActionLabel}</span>
-                        <ArrowRight className="h-3 w-3 text-[#5B7CFA]" aria-hidden="true" />
+                        <ArrowRight className="h-3 w-3 text-[var(--accent)]" aria-hidden="true" />
                       </button>
                     </div>
                   </div>
@@ -480,7 +507,7 @@ export function Navbar({ env, onNavigate }: NavbarProps) {
         </AnimatePresence>
       </header>
 
-      {/* Sharp monochrome tactile mobile navigation drawer */}
+      {/* Mobile Navigation Drawer */}
       <AnimatePresence>
         {mobileOpen && (
           <motion.div
@@ -492,7 +519,7 @@ export function Navbar({ env, onNavigate }: NavbarProps) {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.16 }}
-            className="fixed inset-0 z-40 md:hidden bg-black/90 pt-[48px]"
+            className="fixed inset-0 z-40 md:hidden bg-[var(--canvas)]/92 backdrop-blur-md pt-[52px]"
             onClick={() => setMobileOpen(false)}
           >
             <motion.div
@@ -500,65 +527,75 @@ export function Navbar({ env, onNavigate }: NavbarProps) {
               animate={{ y: 0, opacity: 1 }}
               exit={{ y: -10, opacity: 0 }}
               transition={{ type: 'spring', stiffness: 460, damping: 36 }}
-              className="mx-3 mt-3 max-h-[calc(100svh-72px)] overflow-y-auto border border-white/[0.16] bg-black p-5"
+              className="mx-3 mt-3 max-h-[calc(100svh-76px)] overflow-y-auto border border-[var(--hairline)] bg-[var(--surface)] p-5"
               onClick={(e) => e.stopPropagation()}
             >
-              <div className="space-y-4">
+              <div className="space-y-5">
                 <div>
-                  <p className="hud-label text-[#737373] mb-2">Workbench</p>
-                  <nav aria-label="Systems navigation" className="divide-y divide-white/[0.1]">
+                  <p className="hud-label text-[var(--ink-faint)] mb-2">Display Theme</p>
+                  <ThemeSwitcher
+                    themeId={themeId}
+                    resolvedScheme={resolvedScheme}
+                    onChangeTheme={onChangeTheme}
+                    compact
+                  />
+                </div>
+
+                <div>
+                  <p className="hud-label text-[var(--ink-faint)] mb-2">Workbench</p>
+                  <nav aria-label="Systems navigation" className="divide-y divide-[var(--hairline)]">
                     {[
-                      { id: 'engines', label: '8 Supported DB Engines' },
-                      { id: 'security', label: 'UI Customization & Security' },
+                      { id: 'engines', label: '11 Supported DB Engines' },
+                      { id: 'security', label: 'Customize Studio & Safety' },
                       { id: 'architecture', label: 'Native GPUI Architecture' },
-                      { id: 'pipeline', label: '3D Morphing Pipeline' },
+                      { id: 'pipeline', label: 'Interactive Pipeline' },
                     ].map((item) => (
                       <button
                         key={item.label}
                         type="button"
                         onClick={() => handleNavigate(item.id)}
-                        className="flex min-h-[44px] w-full items-center justify-between py-2.5 text-left font-mono text-sm text-white active:text-[#5B7CFA]"
+                        className="flex min-h-[44px] w-full items-center justify-between py-2.5 text-left font-mono text-sm text-[var(--ink-strong)] active:text-[var(--accent)]"
                       >
                         <span>{item.label}</span>
-                        <ArrowRight className="h-3.5 w-3.5 text-[#737373]" aria-hidden="true" />
+                        <ArrowRight className="h-3.5 w-3.5 text-[var(--ink-faint)]" aria-hidden="true" />
                       </button>
                     ))}
                   </nav>
                 </div>
 
-                <div className="border-t border-white/[0.14] pt-4">
-                  <p className="hud-label text-[#737373] mb-2">Resources</p>
-                  <nav aria-label="Resources navigation" className="divide-y divide-white/[0.1]">
+                <div className="border-t border-[var(--hairline)] pt-4">
+                  <p className="hud-label text-[var(--ink-faint)] mb-2">Resources</p>
+                  <nav aria-label="Resources navigation" className="divide-y divide-[var(--hairline)]">
                     {[
-                      { id: 'crates', label: 'Open-Source Crates' },
-                      { id: 'ownership', label: 'Ownership Charter' },
-                      { id: 'benchmarks', label: 'Silicon Benchmarks' },
+                      { id: 'crates', label: 'Workspace Crates & Rhai' },
+                      { id: 'ownership', label: 'Local Ownership' },
+                      { id: 'benchmarks', label: 'Architecture Comparison' },
                       { id: 'faq', label: 'Technical FAQ' },
                     ].map((item) => (
                       <button
                         key={item.label}
                         type="button"
                         onClick={() => handleNavigate(item.id)}
-                        className="flex min-h-[44px] w-full items-center justify-between py-2.5 text-left font-mono text-sm text-white active:text-[#5B7CFA]"
+                        className="flex min-h-[44px] w-full items-center justify-between py-2.5 text-left font-mono text-sm text-[var(--ink-strong)] active:text-[var(--accent)]"
                       >
                         <span>{item.label}</span>
-                        <ArrowRight className="h-3.5 w-3.5 text-[#737373]" aria-hidden="true" />
+                        <ArrowRight className="h-3.5 w-3.5 text-[var(--ink-faint)]" aria-hidden="true" />
                       </button>
                     ))}
                   </nav>
                 </div>
               </div>
 
-              <div className="mt-5 border-t border-white/[0.14] pt-4">
+              <div className="mt-5 border-t border-[var(--hairline)] pt-4">
                 <a
                   href="#download"
                   onClick={(e) => {
                     e.preventDefault();
                     handleNavigate('download');
                   }}
-                  className="flex min-h-[46px] w-full items-center justify-center gap-2 rounded-none bg-white px-4 py-3 font-mono text-xs font-semibold text-black active:scale-[0.98] transition-transform"
+                  className="flex min-h-[46px] w-full items-center justify-center gap-2 rounded-none bg-[var(--cta-bg)] px-4 py-3 font-mono text-xs font-semibold text-[var(--cta-ink)] active:scale-[0.98] transition-transform"
                 >
-                  <ArrowDownToLine className="h-4 w-4 text-[#5B7CFA]" aria-hidden="true" />
+                  <ArrowDownToLine className="h-4 w-4 text-[var(--accent)]" aria-hidden="true" />
                   <span>
                     Download for {env.osLabel} ({env.archLabel})
                   </span>

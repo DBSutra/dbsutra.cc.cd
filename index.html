@@ -1,46 +1,72 @@
 <!doctype html>
-<html lang="en" class="dark">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      (function () {
+        try {
+          var id = localStorage.getItem('dbsutra-site-theme') || 'system';
+          var sysDark =
+            window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var darkThemes = { oled: 1, 'modern-dark': 1, 'warm-night': 1, 'hc-dark': 1 };
+          var lightThemes = { 'modern-light': 1, daylight: 1, paper: 1, 'hc-light': 1 };
+          var scheme = darkThemes[id]
+            ? 'dark'
+            : lightThemes[id]
+              ? 'light'
+              : sysDark
+                ? 'dark'
+                : 'light';
+          var meta = document.querySelector('meta[name="color-scheme"]');
+          if (meta) {
+            meta.content = id === 'system' ? 'light dark' : scheme;
+          }
+          var root = document.documentElement;
+          root.dataset.siteTheme = id;
+          root.dataset.scheme = scheme;
+          if (scheme === 'dark') root.classList.add('dark');
+          else root.classList.remove('dark');
+        } catch (e) {}
+      })();
+    </script>
     <title>DBSutra (DB Sutra) — Native Rust &amp; GPUI Multi-Database IDE</title>
     <meta
       name="description"
-      content="DBSutra (DB Sutra) is a fast, open-source multi-database IDE built in Rust with GPUI for PostgreSQL, MySQL, MongoDB, ClickHouse, DuckDB, SQLite, Valkey, Redis, libSQL, and SQL Server."
+      content="DBSutra (DB Sutra) is an open-source, GPU-accelerated multi-database IDE written in Rust with GPUI. Connect natively to PostgreSQL, MySQL, MariaDB, MongoDB, ClickHouse, DuckDB, SQLite, libSQL/Turso, Redis, Valkey, and SQL Server without Electron or JVM overhead."
     />
     <meta
       name="keywords"
-      content="DBSutra, DB Sutra, database client, SQL IDE, PostgreSQL GUI, MySQL client, SQLite viewer, MongoDB GUI, ClickHouse, DuckDB, Redis, Valkey, Rust, GPUI"
+      content="DBSutra, DB Sutra, database IDE, PostgreSQL client, MySQL GUI, MariaDB client, MongoDB GUI, ClickHouse client, DuckDB UI, SQLite viewer, libSQL Turso client, Redis Valkey GUI, SQL Server client, Rust GPUI"
     />
-    <meta name="author" content="Amit Anand" />
-    <meta name="publisher" content="Amit Anand" />
-    <meta name="theme-color" content="#000000" />
-    <meta name="robots" content="index, follow" />
+    <meta name="author" content="Amit Anand (Unstring)" />
+    <meta name="publisher" content="Amit Anand (Unstring)" />
+    <meta name="theme-color" content="#0B0D12" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="manifest" href="/site.webmanifest" />
     <link rel="canonical" href="https://dbsutra.cc.cd/" />
     <meta property="og:type" content="website" />
+    <meta property="og:locale" content="en_US" />
     <meta property="og:site_name" content="DBSutra" />
     <meta property="og:url" content="https://dbsutra.cc.cd/" />
-    <meta property="og:title" content="DBSutra — Native Rust &amp; GPUI Multi-Database IDE" />
+    <meta property="og:title" content="DBSutra (DB Sutra) — Native Rust &amp; GPUI Multi-Database IDE" />
     <meta
       property="og:description"
-      content="Open-source, low-RAM multi-database client built in Rust with GPUI for PostgreSQL, MySQL, MongoDB, ClickHouse, DuckDB, SQLite, Valkey, Redis, and libSQL."
+      content="One open-source Rust & GPUI workbench across 11 databases: PostgreSQL, MySQL, MariaDB, SQLite, libSQL/Turso, DuckDB, MongoDB, Redis, Valkey, ClickHouse, and SQL Server."
     />
-    <meta
-      property="og:image"
-      content="https://dbsutra.cc.cd/src/assets/images/dbsutra_desktop_preview.jpg"
-    />
-    <meta property="og:image:alt" content="DBSutra desktop database IDE interface preview" />
+    <meta property="og:image" content="https://dbsutra.cc.cd/og-preview.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="750" />
+    <meta property="og:image:alt" content="DBSutra multi-database desktop IDE interface" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="DBSutra — Native Rust &amp; GPUI Multi-Database IDE" />
     <meta
       name="twitter:description"
-      content="42 MB idle RAM, zero-trust security, and complete UI customization across every modern SQL, OLAP, document, and key-value engine."
+      content="Fast native desktop IDE for PostgreSQL, MySQL, MariaDB, MongoDB, ClickHouse, DuckDB, SQLite, libSQL, Redis, Valkey & SQL Server — built in Rust with GPUI."
     />
-    <meta
-      name="twitter:image"
-      content="https://dbsutra.cc.cd/src/assets/images/dbsutra_desktop_preview.jpg"
-    />
+    <meta name="twitter:image" content="https://dbsutra.cc.cd/og-preview.jpg" />
     <!--ssr-head-->
     <script type="application/ld+json">
       {
@@ -49,21 +75,26 @@
         "name": "DBSutra",
         "alternateName": "DB Sutra",
         "url": "https://dbsutra.cc.cd/",
-        "downloadUrl": "https://github.com/DBSutra/DBSutra/releases/tag/v0.1.0-beta.1",
+        "downloadUrl": "https://github.com/DBSutra/DBSutra/releases/tag/v0.1.0-beta.2",
         "applicationCategory": "DeveloperApplication",
+        "applicationSubCategory": "Database Client",
         "operatingSystem": "macOS, Linux, Windows",
-        "softwareVersion": "0.1.0-beta.1",
+        "softwareVersion": "0.1.0-beta.2",
         "license": "https://www.apache.org/licenses/LICENSE-2.0",
+        "isAccessibleForFree": true,
+        "codeRepository": "https://github.com/DBSutra/DBSutra",
         "author": {
           "@type": "Person",
           "name": "Amit Anand",
+          "alternateName": "Unstring",
           "url": "https://github.com/Unstring"
         },
         "publisher": {
-          "@type": "Person",
-          "name": "Amit Anand"
+          "@type": "Organization",
+          "name": "DBSutra",
+          "url": "https://github.com/DBSutra"
         },
-        "description": "Open-source universal database client built in Rust with GPUI hardware rendering, supporting PostgreSQL, MySQL, MongoDB, ClickHouse, DuckDB, SQLite, Valkey, Redis, libSQL, and SQL Server.",
+        "description": "Open-source multi-database IDE built in Rust with GPUI hardware rendering, shipping native support for PostgreSQL, MySQL, MariaDB, SQLite, libSQL/Turso, DuckDB, MongoDB, Redis, Valkey, ClickHouse, and SQL Server.",
         "offers": {
           "@type": "Offer",
           "price": "0",
@@ -81,22 +112,30 @@
             "name": "Which databases does DBSutra support out of the box?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "DBSutra ships native Rust drivers for PostgreSQL, MySQL, MariaDB, MongoDB, ClickHouse, DuckDB, SQLite, Valkey, Redis, SQL Server, and Turso / libSQL in a lightweight native binary."
+              "text": "DBSutra builds in native async Rust drivers for 11 engines: PostgreSQL, MySQL, MariaDB, SQLite, libSQL / Turso, DuckDB, MongoDB, Redis, Valkey, ClickHouse, and Microsoft SQL Server."
             }
           },
           {
             "@type": "Question",
-            "name": "How much compute and RAM does DBSutra use compared to Electron clients?",
+            "name": "Why is DBSutra built with Rust and GPUI instead of Electron or JVM?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "DBSutra boots rapidly and consumes roughly 42 MB of idle RAM across open connections by eliminating Chromium and JavaScript VMs entirely."
+              "text": "Compiling UI rendering and native wire protocols into one static binary avoids Chromium process overhead and JVM heap bloat, keeping scrolling responsive on large result sets."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I customize themes, grid type colors, and layouts?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. DBSutra ships Dark, Light, and True Black OLED display themes, adjustable fonts, dockable workspace presets, column type visibility toggles, per-type cell alignment and colors, plus a sandboxed Rhai extension scripting API."
             }
           }
         ]
       }
     </script>
   </head>
-  <body class="bg-black text-white antialiased selection:bg-[#5B7CFA]/30 selection:text-white">
+  <body class="bg-[var(--canvas)] text-[var(--ink)] antialiased selection:bg-[var(--accent)]/30 selection:text-[var(--ink-strong)]">
     <div id="root"><!--ssr-outlet--></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

@@ -1,210 +1,170 @@
 import { useState } from 'react';
 import { useAutoAnimate } from '@formkit/auto-animate/react';
+import { Cpu, HardDrive, Layers } from 'lucide-react';
 import { SectionEyebrow, SectionShell } from './SectionShell';
 
-type BenchmarkId = 'startup' | 'memory' | 'scroll' | 'latency';
+type ComparisonId = 'architecture' | 'drivers' | 'rendering';
 
-interface BenchmarkEntry {
+interface ComparisonRow {
   runtime: string;
-  value: number;
-  unit: string;
+  metric: string;
   barPercent: number;
   note: string;
   highlight: boolean;
 }
 
-interface BenchmarkSuite {
-  id: BenchmarkId;
+interface ComparisonSuite {
+  id: ComparisonId;
   label: string;
   headline: string;
-  methodology: string;
-  entries: BenchmarkEntry[];
+  detail: string;
+  rows: ComparisonRow[];
 }
 
-const BENCHMARK_SUITES: BenchmarkSuite[] = [
+const COMPARISON_SUITES: ComparisonSuite[] = [
   {
-    id: 'memory',
-    label: 'Idle RAM (4 DBs)',
-    headline: '42 MB resident RAM across active Postgres, ClickHouse, Redis & SQLite panes.',
-    methodology:
-      'Physical RSS measured 60 seconds after opening 4 encrypted DB pools · Lower is better.',
-    entries: [
+    id: 'architecture',
+    label: 'Process Footprint',
+    headline: 'Single native binary without an embedded browser engine or JVM heap.',
+    detail:
+      'Architectural comparison across runtime layers shipped to render query editors and grids.',
+    rows: [
       {
-        runtime: 'DBSutra DB (Rust + GPUI)',
-        value: 42,
-        unit: 'MB',
-        barPercent: 5,
-        note: 'Single native binary with shared glyph atlas & wire buffers',
+        runtime: 'DBSutra (Rust + GPUI)',
+        metric: '1 native binary',
+        barPercent: 18,
+        note: 'Direct OS window + GPU shaders + tokio async runtime',
         highlight: true,
       },
       {
-        runtime: 'Electron SQL Client',
-        value: 490,
-        unit: 'MB',
-        barPercent: 53,
-        note: 'Chromium multi-process + Node query worker helpers',
-        highlight: false,
-      },
-      {
-        runtime: 'JVM / Eclipse DB IDE',
-        value: 920,
-        unit: 'MB',
-        barPercent: 100,
-        note: 'JVM heap + JDBC driver reflection + Swing/AWT caches',
-        highlight: false,
-      },
-    ],
-  },
-  {
-    id: 'startup',
-    label: 'Cold Launch',
-    headline: '38 ms from launch to live SQL prompt with keychain unlock.',
-    methodology: 'Median of 30 cold starts with warm OS page cache · Lower is better.',
-    entries: [
-      {
-        runtime: 'DBSutra DB (Rust + GPUI)',
-        value: 38,
-        unit: 'ms',
-        barPercent: 6,
-        note: 'Direct Metal / Vulkan surface presentation',
-        highlight: true,
-      },
-      {
-        runtime: 'Electron SQL Client',
-        value: 390,
-        unit: 'ms',
-        barPercent: 56,
-        note: 'Chromium GPU init + JS plugin hydration',
-        highlight: false,
-      },
-      {
-        runtime: 'JVM / Eclipse DB IDE',
-        value: 690,
-        unit: 'ms',
-        barPercent: 100,
-        note: 'JVM classloading + OSGi bundle activation',
-        highlight: false,
-      },
-    ],
-  },
-  {
-    id: 'scroll',
-    label: '1M-Row Grid Scroll',
-    headline: '120 fps virtualized table scrolling over 1,000,000 Postgres rows.',
-    methodology:
-      'Trackpad inertia scroll across 24-column Postgres tuples & JSONB cells · Higher is better.',
-    entries: [
-      {
-        runtime: 'DBSutra DB (Rust + GPUI)',
-        value: 120,
-        unit: 'fps',
-        barPercent: 100,
-        note: 'Zero dropped frames at 4K HiDPI scale',
-        highlight: true,
-      },
-      {
-        runtime: 'Electron SQL Client',
-        value: 54,
-        unit: 'fps',
-        barPercent: 45,
-        note: 'Virtual DOM cell recycling + GC pauses',
-        highlight: false,
-      },
-      {
-        runtime: 'JVM / Eclipse DB IDE',
-        value: 61,
-        unit: 'fps',
-        barPercent: 51,
-        note: 'Swing table repaint stalls on JSONB columns',
-        highlight: false,
-      },
-    ],
-  },
-  {
-    id: 'latency',
-    label: 'ClickHouse Scan',
-    headline: '18.4M rows/s binary Native block decode straight to columnar grid.',
-    methodology:
-      'End-to-end LZ4 Native TCP decode to first painted interactive table · Lower is better.',
-    entries: [
-      {
-        runtime: 'DBSutra DB (Rust + GPUI)',
-        value: 14,
-        unit: 'ms',
-        barPercent: 12,
-        note: 'Zero-copy SIMD columnar decode in dbsutra-olap',
-        highlight: true,
-      },
-      {
-        runtime: 'Electron SQL Client',
-        value: 84,
-        unit: 'ms',
+        runtime: 'Electron / Webview Clients',
+        metric: 'Chromium + Node',
         barPercent: 72,
-        note: 'HTTP JSONEachRow string parse in JS main thread',
+        note: 'Browser compositor, V8 isolate, and IPC serialization layers',
         highlight: false,
       },
       {
-        runtime: 'JVM / Eclipse DB IDE',
-        value: 116,
-        unit: 'ms',
+        runtime: 'JVM-Based DB IDEs',
+        metric: 'JVM + Swing/AWT',
         barPercent: 100,
-        note: 'JDBC boxed object allocation per cell',
+        note: 'Managed JVM heap + JDBC driver classloading overhead',
+        highlight: false,
+      },
+    ],
+  },
+  {
+    id: 'drivers',
+    label: 'Driver Integration',
+    headline: 'Eleven built-in engines compiled ahead of time with pure-Rust TLS.',
+    detail:
+      'No separate JRE, ODBC driver manager, or OpenSSL system package required at runtime.',
+    rows: [
+      {
+        runtime: 'DBSutra (`dbsutra-drivers`)',
+        metric: '11 built-in',
+        barPercent: 100,
+        note: 'PostgreSQL, MySQL, MariaDB, SQLite, libSQL, DuckDB, MongoDB, Redis, Valkey, ClickHouse, MSSQL',
+        highlight: true,
+      },
+      {
+        runtime: 'Plugin-Download Clients',
+        metric: 'External JARs',
+        barPercent: 52,
+        note: 'Requires downloading external driver archives per database vendor',
+        highlight: false,
+      },
+      {
+        runtime: 'ODBC Bridge Clients',
+        metric: 'OS Driver Setup',
+        barPercent: 34,
+        note: 'Relies on system-installed unixODBC / DSN configurations',
+        highlight: false,
+      },
+    ],
+  },
+  {
+    id: 'rendering',
+    label: 'Grid & Scrolling',
+    headline: 'Virtualized uniform-list Data Grid with live type colors and inline staging.',
+    detail:
+      'Renders only visible table rows into GPUI while keeping multi-cell edits & FK navigation synchronized.',
+    rows: [
+      {
+        runtime: 'DBSutra DataGridView',
+        metric: 'Virtualized GPUI',
+        barPercent: 100,
+        note: 'Metal 3 / Vulkan / DirectX 12 compositing with per-type color rules',
+        highlight: true,
+      },
+      {
+        runtime: 'DOM Virtual Scrollers',
+        metric: 'HTML / CSS Layout',
+        barPercent: 60,
+        note: 'Browser style recalculation and DOM node recycling under fast scroll',
+        highlight: false,
+      },
+      {
+        runtime: 'Legacy Swing Tables',
+        metric: 'CPU Repaints',
+        barPercent: 48,
+        note: 'Single-threaded UI repaint loops on wide JSON/document columns',
         highlight: false,
       },
     ],
   },
 ];
 
-const TESTIMONIALS = [
+const HIGHLIGHTS = [
   {
-    quote:
-      'Replacing DBeaver and separate Redis GUIs with DBSutra dropped workstation RAM from 1.2 GB to 44 MB and finally lets our SREs inspect ClickHouse spans without fan spin.',
-    author: 'Henrik Lindholm',
-    role: 'Principal Database Reliability Engineer',
-    org: 'Nordic Telemetry Systems',
+    title: 'Zero OpenSSL Dependency',
+    body: 'Network drivers negotiate TLS 1.2/1.3 using pure-Rust rustls and webpki-roots across macOS, Linux, and Windows.',
+    icon: HardDrive,
   },
   {
-    quote:
-      'The read-only production frame lock, OS Keychain SSH bastions, and Vim table motions turned DBSutra into our default client across Postgres, Valkey, and Turso.',
-    author: 'Maya Takahashi',
-    role: 'Staff Storage Architect',
-    org: 'Helios Instruments',
+    title: 'Engine-Specific Explorer & DDL',
+    body: 'SQL catalogs show tables/views/routines; MongoDB generates $jsonSchema specs; Redis/Valkey shows prefix keyspaces.',
+    icon: Layers,
+  },
+  {
+    title: 'Calibrated for Every Display',
+    body: 'Includes True Black OLED (#000000 with visible 1px borders), warm low-blue night presets, and glare-cut light themes.',
+    icon: Cpu,
   },
 ];
 
 export function BenchmarksSection() {
-  const [activeSuiteId, setActiveSuiteId] = useState<BenchmarkId>('memory');
+  const [activeSuiteId, setActiveSuiteId] = useState<ComparisonId>('architecture');
   const [listRef] = useAutoAnimate<HTMLDivElement>({ duration: 220, easing: 'ease-out' });
 
-  const suite = BENCHMARK_SUITES.find((s) => s.id === activeSuiteId) || BENCHMARK_SUITES[0];
+  const suite =
+    COMPARISON_SUITES.find((s) => s.id === activeSuiteId) || COMPARISON_SUITES[0];
 
   return (
-    <SectionShell id="benchmarks" rulerLabel="METRICS">
+    <SectionShell id="benchmarks" rulerLabel="COMPARE">
       <SectionEyebrow
         index="07"
-        label="Verified Telemetry"
-        annotation="DBSutra vs Electron & JVM clients · Median of 30 runs"
+        label="Architecture Comparison"
+        annotation="Rust + GPUI vs Electron and JVM runtimes"
       />
 
-      <div className="px-5 py-20 sm:px-6 md:py-24 lg:px-10">
-        <div className="mb-14 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+      <div className="px-6 py-20 sm:px-10 md:py-24 lg:px-12">
+        <div className="mb-12 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-2xl">
             <h2
               data-reveal
-              className="text-3xl font-semibold tracking-[-0.03em] text-white sm:text-4xl lg:text-[42px] lg:leading-[1.1]"
+              className="text-3xl font-semibold tracking-[-0.03em] text-[var(--ink-strong)] sm:text-4xl lg:text-[42px] lg:leading-[1.1]"
             >
-              Measured on real production workloads.
+              Why native Rust &amp; GPUI changes how a DB IDE feels.
             </h2>
           </div>
 
-          {/* Sharp 0px workload filter bar */}
           <div className="max-w-full overflow-x-auto">
             <div
-              className="inline-flex items-center border border-white/[0.16] bg-black"
+              className="inline-flex items-center border border-[var(--hairline)] bg-[var(--surface)]"
               role="tablist"
-              aria-label="Benchmark workloads"
+              aria-label="Architecture comparison categories"
             >
-              {BENCHMARK_SUITES.map((item) => {
+              {COMPARISON_SUITES.map((item) => {
                 const selected = item.id === activeSuiteId;
                 return (
                   <button
@@ -213,10 +173,10 @@ export function BenchmarksSection() {
                     role="tab"
                     aria-selected={selected}
                     onClick={() => setActiveSuiteId(item.id)}
-                    className={`px-3.5 py-2 font-mono text-xs transition-colors whitespace-nowrap shrink-0 cursor-pointer border-r last:border-r-0 border-white/[0.14] ${
+                    className={`px-4 py-2 font-mono text-xs transition-colors whitespace-nowrap shrink-0 cursor-pointer border-r last:border-r-0 border-[var(--hairline)] ${
                       selected
-                        ? 'bg-white text-black font-semibold'
-                        : 'bg-black text-[#8A8A8A] hover:text-white'
+                        ? 'bg-[var(--cta-bg)] text-[var(--cta-ink)] font-semibold'
+                        : 'text-[var(--ink-muted)] hover:text-[var(--ink-strong)]'
                     }`}
                   >
                     {item.label}
@@ -227,55 +187,53 @@ export function BenchmarksSection() {
           </div>
         </div>
 
-        {/* Sharp 0px Monochrome Benchmark Panel */}
-        <div className="relative border border-white/[0.16] bg-[#050505] p-7 sm:p-9 lg:p-10">
+        <div className="relative border border-[var(--hairline-strong)] bg-[var(--surface)] p-7 sm:p-10">
           <span aria-hidden="true" className="grid-crosshair -top-[4px] -left-[4px]" />
           <span aria-hidden="true" className="grid-crosshair -top-[4px] -right-[4px]" />
           <span aria-hidden="true" className="grid-crosshair -bottom-[4px] -left-[4px]" />
           <span aria-hidden="true" className="grid-crosshair -bottom-[4px] -right-[4px]" />
 
-          <div className="flex flex-col gap-2 border-b border-white/[0.12] pb-6 sm:flex-row sm:items-end sm:justify-between">
+          <div className="flex flex-col gap-2 border-b border-[var(--hairline)] pb-6 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <h3 className="text-xl font-semibold tracking-tight text-white sm:text-2xl">
+              <h3 className="text-xl font-semibold tracking-tight text-[var(--ink-strong)] sm:text-2xl">
                 {suite.headline}
               </h3>
-              <p className="mt-1.5 text-sm text-[#8A8A8A]">{suite.methodology}</p>
+              <p className="mt-1.5 text-sm text-[var(--ink-muted)]">{suite.detail}</p>
             </div>
-            <div className="font-mono text-xs text-[#737373]">
-              M3 Pro · Ubuntu 24.04 Wayland · Win 11 24H2
+            <div className="font-mono text-xs text-[var(--ink-faint)]">
+              macOS Metal 3 · Linux Vulkan · Windows DX12
             </div>
           </div>
 
-          <div ref={listRef} className="mt-9 space-y-8">
-            {suite.entries.map((entry) => (
-              <div key={`${suite.id}-${entry.runtime}`} className="space-y-2.5">
+          <div ref={listRef} className="mt-8 space-y-7">
+            {suite.rows.map((row) => (
+              <div key={`${suite.id}-${row.runtime}`} className="space-y-2.5">
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <div className="flex flex-wrap items-baseline gap-3">
                     <span
                       className={`font-mono text-sm font-semibold ${
-                        entry.highlight ? 'text-white' : 'text-[#8E8E8E]'
+                        row.highlight ? 'text-[var(--ink-strong)]' : 'text-[var(--ink-muted)]'
                       }`}
                     >
-                      {entry.runtime}
+                      {row.runtime}
                     </span>
-                    <span className="text-xs text-[#6E6E6E]">{entry.note}</span>
+                    <span className="text-xs text-[var(--ink-faint)]">{row.note}</span>
                   </div>
                   <span
-                    className={`font-mono text-base font-semibold tabular-nums ${
-                      entry.highlight ? 'text-[#34D399]' : 'text-[#8A8A8A]'
+                    className={`font-mono text-sm font-semibold tabular-nums ${
+                      row.highlight ? 'text-[var(--success)]' : 'text-[var(--ink-muted)]'
                     }`}
                   >
-                    {entry.value} {entry.unit}
+                    {row.metric}
                   </span>
                 </div>
 
-                {/* Sharp 0px bar meter */}
-                <div className="h-2 w-full bg-white/[0.08]">
+                <div className="h-2 w-full bg-[var(--hairline)]">
                   <div
                     className={`h-full transition-all duration-300 ${
-                      entry.highlight ? 'bg-white' : 'bg-[#3A3A3A]'
+                      row.highlight ? 'bg-[var(--accent)]' : 'bg-[var(--hairline-strong)]'
                     }`}
-                    style={{ width: `${entry.barPercent}%` }}
+                    style={{ width: `${row.barPercent}%` }}
                   />
                 </div>
               </div>
@@ -283,22 +241,24 @@ export function BenchmarksSection() {
           </div>
         </div>
 
-        {/* Flush 2-column engineering quotes with shared 1px hairline divider */}
-        <div className="grid grid-cols-1 border-x border-b border-white/[0.16] divide-y md:divide-y-0 md:divide-x divide-white/[0.16] md:grid-cols-2 bg-black">
-          {TESTIMONIALS.map((item) => (
-            <figure key={item.author} className="p-7 sm:p-8">
-              <blockquote className="text-sm leading-relaxed text-[#D4D4D4] sm:text-[15px]">
-                “{item.quote}”
-              </blockquote>
-              <figcaption className="mt-5 flex flex-wrap items-center gap-2 font-mono text-xs text-[#7A7A7A]">
-                <span className="font-semibold text-white">{item.author}</span>
-                <span aria-hidden="true">/</span>
-                <span>{item.role}</span>
-                <span aria-hidden="true">/</span>
-                <span className="text-[#5B7CFA]">{item.org}</span>
-              </figcaption>
-            </figure>
-          ))}
+        <div className="mt-6 grid gap-5 md:grid-cols-3">
+          {HIGHLIGHTS.map((item) => {
+            const Icon = item.icon;
+            return (
+              <div
+                key={item.title}
+                className="border border-[var(--hairline)] bg-[var(--surface)] p-6 sm:p-7"
+              >
+                <div className="flex items-center gap-2.5 font-mono text-xs font-semibold text-[var(--ink-strong)]">
+                  <Icon className="h-4 w-4 text-[var(--accent)] shrink-0" aria-hidden="true" />
+                  <span>{item.title}</span>
+                </div>
+                <p className="mt-2.5 text-xs sm:text-[13px] leading-relaxed text-[var(--ink-muted)]">
+                  {item.body}
+                </p>
+              </div>
+            );
+          })}
         </div>
       </div>
     </SectionShell>

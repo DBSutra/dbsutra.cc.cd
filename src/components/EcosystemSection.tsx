@@ -20,116 +20,116 @@ interface CrateSpec {
   name: string;
   role: string;
   summary: string;
-  gpuPass: string;
-  sizeKb: string;
+  subsystem: string;
+  pathLabel: string;
   cargoLine: string;
   accent: string;
   icon: typeof Box;
 }
 
 const CAPABILITY_ITEMS = [
-  'PostgreSQL Native v3 COPY',
+  'PostgreSQL Native Wire',
+  'MySQL & MariaDB Async',
+  'MongoDB Collection $jsonSchema',
   'ClickHouse Columnar Blocks',
-  'Valkey & Redis RESP3',
-  'MySQL 8 Binary Protocol',
-  'MongoDB Zero-Copy BSON',
-  'Turso & libSQL Hrana v3',
-  'SQLite AES-256 SQLCipher',
-  'Ed25519 SSH Bastions',
-  'OS Keychain Credential Vault',
-  '120Hz Virtualized Grid',
+  'DuckDB Bundled OLAP',
+  'SQLite & libSQL / Turso',
+  'Redis & Valkey Keyspaces',
+  'SQL Server Native TDS',
+  '19 Dark, Light & OLED Themes',
+  'Pure-Rust Rhai Extension Host',
 ];
 
 const CORE_CRATES: CrateSpec[] = [
   {
-    id: 'dbsutra-pg',
+    id: 'dbsutra-core',
     index: '01',
-    name: 'dbsutra-pg',
-    role: 'PostgreSQL & MySQL Wire Core',
+    name: 'dbsutra-core',
+    role: 'Canonical Types, SQL AST & DDL',
     summary:
-      'Asynchronous binary wire decoders supporting pipelined prepared queries, LISTEN/NOTIFY, and zero-copy COPY streams.',
-    gpuPass: 'Wire Stream',
-    sizeKb: '196 KB',
-    cargoLine: 'dbsutra-pg = "0.1.0-beta.1"',
-    accent: 'text-[#5B7CFA]',
+      'Shared value model, connection profile validation, sqlparser syntax checking, and engine-aware SQL / MongoDB / Redis DDL generation.',
+    subsystem: 'Domain Model',
+    pathLabel: 'crates/dbsutra-core',
+    cargoLine: 'dbsutra-core = { git = "https://github.com/DBSutra/DBSutra" }',
+    accent: 'text-[var(--accent)]',
     icon: Layers,
   },
   {
-    id: 'dbsutra-olap',
+    id: 'dbsutra-driver-sdk',
     index: '02',
-    name: 'dbsutra-olap',
-    role: 'ClickHouse & Parquet Columnar Engine',
+    name: 'dbsutra-driver-sdk',
+    role: 'Unified Async Session Contract',
     summary:
-      'Decodes LZ4-compressed ClickHouse Native blocks directly into columnar SIMD slices for sub-2ms sorting and filtering.',
-    gpuPass: 'SIMD Scan',
-    sizeKb: '142 KB',
-    cargoLine: 'dbsutra-olap = "0.1.0-beta.1"',
-    accent: 'text-[#FBBF24]',
+      'Defines the async DatabaseSession trait so SQL, document, columnar, and key-value backends share one clean query, mutation, and catalog API.',
+    subsystem: 'Driver ABI',
+    pathLabel: 'crates/dbsutra-driver-sdk',
+    cargoLine: 'dbsutra-driver-sdk = { git = "https://github.com/DBSutra/DBSutra" }',
+    accent: 'text-[var(--warning)]',
     icon: Sparkles,
   },
   {
-    id: 'dbsutra-kv',
+    id: 'dbsutra-drivers',
     index: '03',
-    name: 'dbsutra-kv',
-    role: 'Valkey, Redis & MongoDB Codec',
+    name: 'dbsutra-drivers',
+    role: '11 Built-In Database Backends',
     summary:
-      'Cluster-slot aware RESP3 multiplexer paired with lazy BSON tree paging so huge documents never block the UI thread.',
-    gpuPass: 'Mux Socket',
-    sizeKb: '118 KB',
-    cargoLine: 'dbsutra-kv = "0.1.0-beta.1"',
-    accent: 'text-[#34D399]',
+      'Bundles tokio-postgres, mysql_async, mongodb, clickhouse, duckdb, rusqlite, libsql, redis, and tiberius with rustls TLS and zero OpenSSL dependency.',
+    subsystem: 'Wire Drivers',
+    pathLabel: 'crates/dbsutra-drivers',
+    cargoLine: 'dbsutra-drivers = { git = "https://github.com/DBSutra/DBSutra" }',
+    accent: 'text-[var(--success)]',
     icon: Network,
   },
   {
-    id: 'dbsutra-edge',
+    id: 'dbsutra-extensions',
     index: '04',
-    name: 'dbsutra-edge',
-    role: 'SQLite, SQLCipher & Turso libSQL',
+    name: 'dbsutra-extensions',
+    role: 'Themes, Preferences & Rhai Sandbox',
     summary:
-      'Memory-mapped WAL file inspector alongside Hrana WebSocket drivers and embedded replica frame synchronization.',
-    gpuPass: 'Mmap + Hrana',
-    sizeKb: '88 KB',
-    cargoLine: 'dbsutra-edge = "0.1.0-beta.1"',
-    accent: 'text-white',
+      'Loads preferences, per-type grid colors, keymaps, 19 Dark/Light/OLED display themes, and bounded Rhai automation scripts (100k ops cap).',
+    subsystem: 'Extensibility',
+    pathLabel: 'crates/dbsutra-extensions',
+    cargoLine: 'dbsutra-extensions = { git = "https://github.com/DBSutra/DBSutra" }',
+    accent: 'text-[var(--ink-strong)]',
     icon: Box,
   },
   {
-    id: 'dbsutra-vault',
+    id: 'dbsutra-ui',
     index: '05',
-    name: 'dbsutra-vault',
-    role: 'Keychain, mTLS & SSH Bastion Host',
+    name: 'dbsutra-ui',
+    role: 'Custom GPUI Dock & Component Kit',
     summary:
-      'Holds all credentials in OS keychains, terminates multi-hop SSH bastions in memory, and enforces read-only guards.',
-    gpuPass: 'TLS 1.3 Vault',
-    sizeKb: '74 KB',
-    cargoLine: 'dbsutra-vault = "0.1.0-beta.1"',
-    accent: 'text-[#34D399]',
+      'Implements the dockable split/tab compositor, custom painted tab curves, command palette, virtualized scrollable panes, buttons, and inputs.',
+    subsystem: 'GPUI Kit',
+    pathLabel: 'crates/ui/core',
+    cargoLine: 'dbsutra-ui = { git = "https://github.com/DBSutra/DBSutra" }',
+    accent: 'text-[var(--success)]',
     icon: Monitor,
   },
   {
-    id: 'dbsutra-gpui',
+    id: 'dbsutra-ui-assets',
     index: '06',
-    name: 'dbsutra-gpui',
-    role: '120Hz Virtualized Grid & Shader UI',
+    name: 'dbsutra-ui-assets',
+    role: 'Vector Icons & Bundled Typefaces',
     summary:
-      'Renders millions of database cells, nested JSON diffs, and EXPLAIN DAGs via batched WGSL shaders using ~42 MB RAM.',
-    gpuPass: 'Fragment SDF',
-    sizeKb: '184 KB',
-    cargoLine: 'dbsutra-gpui = "0.1.0-beta.1"',
-    accent: 'text-[#5B7CFA]',
+      'Embeds vector SVG icons for every UI action and database engine alongside monospace coding fonts cleanly into the binary.',
+    subsystem: 'SVG + Fonts',
+    pathLabel: 'crates/ui/assets',
+    cargoLine: 'dbsutra-ui-assets = { git = "https://github.com/DBSutra/DBSutra" }',
+    accent: 'text-[var(--accent)]',
     icon: Type,
   },
   {
-    id: 'dbsutra-cli',
+    id: 'dbsutra-app',
     index: '07',
-    name: 'dbsutra-cli',
-    role: 'Custom Keymaps, Plugins & CLI',
+    name: 'dbsutra-app',
+    role: 'Desktop IDE Binary & Workspace',
     summary:
-      'Headless profile switcher, custom TOML theme loader, and terminal socket opener connecting scripts to native panes.',
-    gpuPass: 'TOML + IPC',
-    sizeKb: '43 KB',
-    cargoLine: 'dbsutra-cli = "0.1.0-beta.1"',
-    accent: 'text-white',
+      'Ties Explorer tree views, typed DataGrid staging, cell & JSON inspector, DDL viewer, and Customize Studio into one responsive desktop application.',
+    subsystem: 'Desktop App',
+    pathLabel: 'crates/dbsutra-app',
+    cargoLine: 'cargo install --git https://github.com/DBSutra/DBSutra dbsutra-app --locked',
+    accent: 'text-[var(--ink-strong)]',
     icon: Cpu,
   },
 ];
@@ -158,22 +158,21 @@ export function EcosystemSection({ onJumpToDownload }: EcosystemSectionProps) {
     <SectionShell id="crates" rulerLabel="CRATES">
       <SectionEyebrow
         index="05"
-        label="Open-Source Crates"
-        annotation="7 modular DB & UI crates · Zero JVM or JS bridge"
+        label="Workspace Crates"
+        annotation="7 modular Rust crates · Open-source Apache-2.0"
       />
 
-      {/* Seamless ArtCraft-style Mono Capability Marquee */}
-      <div className="border-b border-white/[0.14] bg-[#040404] py-3.5">
+      <div className="border-b border-[var(--hairline)] bg-[var(--surface-sunken)] py-4">
         <div className="marquee" aria-label="Supported native subsystems">
           {[0, 1].map((dup) => (
             <div key={dup} aria-hidden={dup === 1} className="marquee-track items-center gap-6 px-3">
               {CAPABILITY_ITEMS.map((item) => (
                 <span
                   key={`${dup}-${item}`}
-                  className="hud-label flex items-center gap-6 text-[#8A8A8A] hover:text-white transition-colors whitespace-nowrap"
+                  className="hud-label flex items-center gap-6 text-[var(--ink-muted)] hover:text-[var(--ink-strong)] transition-colors whitespace-nowrap"
                 >
                   <span>{item}</span>
-                  <span className="text-white/25" aria-hidden="true">
+                  <span className="text-[var(--hairline-strong)]" aria-hidden="true">
                     /
                   </span>
                 </span>
@@ -183,141 +182,132 @@ export function EcosystemSection({ onJumpToDownload }: EcosystemSectionProps) {
         </div>
       </div>
 
-      {/* Editorial Header */}
-      <div className="px-5 py-16 sm:px-6 md:py-20 lg:px-10">
+      <div className="px-6 py-20 sm:px-10 md:py-24 lg:px-12">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-2xl">
             <h2
               data-reveal
-              className="text-3xl font-semibold tracking-[-0.03em] text-white sm:text-4xl lg:text-[44px] lg:leading-[1.08]"
+              className="text-3xl font-semibold tracking-[-0.03em] text-[var(--ink-strong)] sm:text-4xl lg:text-[44px] lg:leading-[1.08]"
             >
-              Seven audited crates.{' '}
-              <span className="italic font-normal text-[#5B7CFA]">Every protocol</span> compiled native.
+              Seven workspace crates.{' '}
+              <span className="italic font-normal text-[var(--accent)]">All auditable</span> in Rust.
             </h2>
-            <p data-reveal className="mt-4 max-w-xl text-sm sm:text-base leading-relaxed text-[#9A9A9A]">
-              Every subsystem of DBSutra is published as an independent, strictly audited Rust
-              crate. Inspect any module below to copy its Cargo dependency line or verify its GPU
-              pipeline role.
+            <p data-reveal className="mt-4 max-w-xl text-sm sm:text-base leading-relaxed text-[var(--ink-muted)]">
+              Clean boundaries separate drivers, domain schemas, GPUI UI widgets, and Rhai
+              extensibility. Inspect any crate below or build from source.
             </p>
           </div>
 
-          {/* Interactive Selected Crate Cargo Inspector Bar */}
-          <div
-            data-reveal
-            className="flex flex-col sm:flex-row sm:items-center gap-3 border border-white/[0.16] bg-[#050505] p-3 sm:px-4"
-          >
-            <div className="flex min-w-0 items-center gap-2.5">
-              <Terminal className="h-3.5 w-3.5 text-[#34D399] shrink-0" aria-hidden="true" />
-              <code
-                data-testid="selected-crate-cargo"
-                className="font-mono text-xs text-white whitespace-nowrap overflow-x-auto"
-              >
+          <div className="flex w-full max-w-xl items-center justify-between gap-2 border border-[var(--hairline)] bg-[var(--surface)] px-4 py-2.5 lg:w-auto">
+            <div className="flex items-center gap-2 overflow-x-auto">
+              <Terminal className="h-3.5 w-3.5 text-[var(--success)] shrink-0" aria-hidden="true" />
+              <code className="font-mono text-xs text-[var(--ink-strong)] select-all whitespace-nowrap">
                 {selectedCrate.cargoLine}
               </code>
             </div>
             <button
               type="button"
               onClick={handleCopyCargo}
-              className="inline-flex min-h-[34px] items-center justify-center gap-1.5 rounded-none border border-white/[0.18] bg-black px-3 py-1 font-mono text-[11px] font-medium text-white hover:border-white/50 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="inline-flex items-center gap-1.5 border border-[var(--hairline)] bg-[var(--canvas)] px-2.5 py-1.5 font-mono text-[11px] text-[var(--ink-strong)] hover:border-[var(--hairline-strong)] whitespace-nowrap shrink-0 cursor-pointer"
             >
               {copiedCargo ? (
                 <>
-                  <Check className="h-3 w-3 text-[#34D399]" aria-hidden="true" />
-                  <span className="text-[#34D399]">Copied</span>
+                  <Check className="h-3 w-3 text-[var(--success)]" aria-hidden="true" />
+                  <span className="text-[var(--success)]">Copied</span>
                 </>
               ) : (
                 <>
                   <Copy className="h-3 w-3" aria-hidden="true" />
-                  <span>Copy Cargo.toml</span>
+                  <span>Copy</span>
                 </>
               )}
             </button>
           </div>
         </div>
-      </div>
 
-      {/* Balanced 4x2 Flush Hairline Crate Matrix (7 interactive crates + 1 closing extension card) */}
-      <div
-        data-reveal-group
-        className="grid gap-px border-t border-white/[0.14] bg-white/[0.14] sm:grid-cols-2 xl:grid-cols-4"
-      >
-        {CORE_CRATES.map((crateItem) => {
-          const Icon = crateItem.icon;
-          const isSelected = crateItem.id === selectedId;
-          return (
-            <button
-              key={crateItem.id}
-              type="button"
-              data-reveal
-              onClick={() => setSelectedId(crateItem.id)}
-              aria-pressed={isSelected}
-              className={`group flex flex-col justify-between text-left p-7 sm:p-8 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#5B7CFA] ${
-                isSelected ? 'bg-[#090909]' : 'bg-black hover:bg-[#060606]'
-              }`}
-            >
-              <div>
-                <div className="flex items-center justify-between gap-4">
-                  <span
-                    className={`flex h-9 w-9 items-center justify-center border transition-all duration-150 group-hover:-translate-y-0.5 group-hover:scale-105 ${
-                      isSelected
-                        ? 'border-[#5B7CFA] bg-[#5B7CFA]/10'
-                        : 'border-white/[0.16] bg-black group-hover:border-white/40'
-                    }`}
-                  >
-                    <Icon className={`h-4 w-4 ${crateItem.accent}`} aria-hidden="true" />
-                  </span>
-                  <span className="font-mono text-xs text-[#737373] tabular-nums">
-                    {crateItem.index}
-                  </span>
+        <div
+          data-reveal-group
+          className="mt-10 grid gap-4 sm:gap-5 sm:grid-cols-2 xl:grid-cols-4"
+        >
+          {CORE_CRATES.map((crateItem) => {
+            const Icon = crateItem.icon;
+            const isSelected = crateItem.id === selectedId;
+            return (
+              <button
+                key={crateItem.id}
+                type="button"
+                data-reveal
+                onClick={() => setSelectedId(crateItem.id)}
+                aria-pressed={isSelected}
+                className={`group flex flex-col justify-between text-left border p-6 sm:p-7 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[var(--accent)] ${
+                  isSelected
+                    ? 'border-[var(--accent)] bg-[var(--surface-elevated)]'
+                    : 'border-[var(--hairline)] bg-[var(--surface)] hover:border-[var(--hairline-strong)] hover:bg-[var(--surface-elevated)]/60'
+                }`}
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-4">
+                    <span
+                      className={`flex h-9 w-9 items-center justify-center border transition-all duration-150 group-hover:-translate-y-0.5 ${
+                        isSelected
+                          ? 'border-[var(--accent)] bg-[var(--accent-soft)]'
+                          : 'border-[var(--hairline)] bg-[var(--canvas)]'
+                      }`}
+                    >
+                      <Icon className={`h-4 w-4 ${crateItem.accent}`} aria-hidden="true" />
+                    </span>
+                    <span className="font-mono text-xs text-[var(--ink-faint)] tabular-nums">
+                      {crateItem.index}
+                    </span>
+                  </div>
+
+                  <h3 className="mt-5 font-mono text-base font-semibold tracking-tight text-[var(--ink-strong)]">
+                    {crateItem.name}
+                  </h3>
+                  <p className="mt-1 font-mono text-[11px] text-[var(--accent)]">{crateItem.role}</p>
+                  <p className="mt-3 text-xs sm:text-[13px] leading-relaxed text-[var(--ink-muted)]">
+                    {crateItem.summary}
+                  </p>
                 </div>
 
-                <h3 className="mt-5 font-mono text-base font-semibold tracking-tight text-white">
-                  {crateItem.name}
-                </h3>
-                <p className="mt-1 font-mono text-[11px] text-[#5B7CFA]">{crateItem.role}</p>
-                <p className="mt-3 text-xs sm:text-[13px] leading-relaxed text-[#9A9A9A]">
-                  {crateItem.summary}
-                </p>
-              </div>
+                <div className="mt-6 flex items-center justify-between gap-2 border-t border-[var(--hairline)] pt-3.5 font-mono text-[11px] text-[var(--ink-faint)]">
+                  <span>{crateItem.subsystem}</span>
+                  <span className="text-[var(--ink)]">{crateItem.pathLabel}</span>
+                </div>
+              </button>
+            );
+          })}
 
-              <div className="mt-6 flex items-center justify-between gap-2 border-t border-white/[0.1] pt-3.5 font-mono text-[11px] text-[#737373]">
-                <span>{crateItem.gpuPass}</span>
-                <span className="tabular-nums text-[#D4D4D4]">{crateItem.sizeKb}</span>
+          <article
+            data-reveal
+            className="flex flex-col justify-between border border-[var(--hairline-strong)] bg-[var(--surface-sunken)] p-6 sm:p-7"
+          >
+            <div>
+              <div className="flex items-center justify-between gap-4">
+                <span className="hud-label text-[var(--success)]">Open Source</span>
+                <span className="font-mono text-xs text-[var(--ink-faint)]">08</span>
               </div>
-            </button>
-          );
-        })}
-
-        {/* 8th balanced grid slot completing the 4-column matrix */}
-        <article
-          data-reveal
-          className="flex flex-col justify-between bg-[#050505] p-6 sm:p-7"
-        >
-          <div>
-            <div className="flex items-center justify-between gap-4">
-              <span className="hud-label text-[#34D399]">Extension SDK</span>
-              <span className="font-mono text-xs text-[#737373]">08</span>
+              <h3 className="mt-5 text-xl font-semibold tracking-tight text-[var(--ink-strong)]">
+                Contribute drivers, themes, or extensions.
+              </h3>
+              <p className="mt-3 text-xs sm:text-[13px] leading-relaxed text-[var(--ink-muted)]">
+                Pull requests, custom database drivers, and Rhai extension packs are welcome under
+                Apache-2.0.
+              </p>
             </div>
-            <h3 className="mt-5 text-xl font-semibold tracking-tight text-white">
-              Ship your own native panels.
-            </h3>
-            <p className="mt-3 text-xs sm:text-[13px] leading-relaxed text-[#9A9A9A]">
-              Compile custom GPUI workspaces, instrument viewers, or terminal multiplexers directly
-              against the stable DBSutra crate graph—no Node bridge required.
-            </p>
-          </div>
 
-          <div className="mt-6 pt-3.5">
-            <button
-              type="button"
-              onClick={onJumpToDownload}
-              className="inline-flex items-center gap-2 rounded-none bg-white px-4 py-2.5 font-mono text-xs font-semibold text-black hover:bg-[#E5E5E5] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-            >
-              <span>Get native SDK</span>
-              <ArrowRight className="h-3.5 w-3.5 text-[#5B7CFA]" aria-hidden="true" />
-            </button>
-          </div>
-        </article>
+            <div className="mt-6 pt-3.5">
+              <button
+                type="button"
+                onClick={onJumpToDownload}
+                className="inline-flex items-center gap-2 bg-[var(--cta-bg)] px-4 py-2.5 font-mono text-xs font-semibold text-[var(--cta-ink)] hover:bg-[var(--cta-hover)] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                <span>Get DBSutra Beta</span>
+                <ArrowRight className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
+              </button>
+            </div>
+          </article>
+        </div>
       </div>
     </SectionShell>
   );

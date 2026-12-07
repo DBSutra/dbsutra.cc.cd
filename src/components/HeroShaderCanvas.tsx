@@ -23,6 +23,10 @@ const GRID_MATRIX_FRAGMENT = /* glsl */ `
   uniform vec2 uPointer;
   uniform float uScroll;
   uniform vec2 uResolution;
+  uniform vec3 uBgColor;
+  uniform vec3 uGridColor;
+  uniform vec3 uAccentColor;
+  uniform float uIsLight;
   varying vec2 vUv;
 
   float hash21(vec2 p) {
@@ -38,40 +42,32 @@ const GRID_MATRIX_FRAGMENT = /* glsl */ `
     vec2 gridPos = (uv + vec2(0.0, uScroll * 0.05)) * colsRows;
     vec2 cellUv = fract(gridPos);
 
-    // Crisp 1px architectural grid lines
     vec2 edge = abs(cellUv - 0.5);
     vec2 fw = max(fwidth(gridPos), vec2(0.002));
     float borderX = smoothstep(0.5 - fw.x * 1.15, 0.5, edge.x);
     float borderY = smoothstep(0.5 - fw.y * 1.15, 0.5, edge.y);
     float gridLine = max(borderX, borderY);
 
-    // Traveling sharp conduit pulse along grid seams
     float beamX = exp(-pow(fract(uv.x * 1.15 - uTime * 0.14) - 0.5, 2.0) * 110.0);
     float beamY = exp(-pow(fract(uv.y * 1.25 + uTime * 0.11) - 0.5, 2.0) * 110.0);
     float conduit = gridLine * (0.045 + 0.22 * max(beamX, beamY));
 
-    // Precision corner intersection crosshairs on cell intersections
     float crossX = step(0.45, edge.x) * step(0.42, edge.y);
     float seed = hash21(floor(gridPos));
     float tickGlow = crossX * step(0.7, seed) * 0.14;
 
-    // Playful pointer spotlight along coordinate lines
     float pointerDist = length((uv - uPointer) * vec2(aspect, 1.0));
     float pointerGlow = exp(-pointerDist * 5.4) * 0.22;
 
-    vec3 crispWhite = vec3(0.95, 0.96, 0.98);
-    vec3 cobaltSignal = vec3(0.357, 0.486, 0.980);
-
-    vec3 col = vec3(0.0);
-    col += mix(vec3(0.42), mix(crispWhite, cobaltSignal, 0.5), max(beamX, beamY)) * conduit;
-    col += cobaltSignal * tickGlow;
-    col += mix(crispWhite, cobaltSignal, 0.45) * pointerGlow * (0.1 + gridLine * 1.65);
-
-    // Clean top & bottom fade into #000000
     float vertFade = smoothstep(0.0, 0.16, uv.y) * smoothstep(1.0, 0.84, uv.y);
-    col *= vertFade;
+    vec3 beamTone = mix(uGridColor, uAccentColor, max(beamX, beamY));
+    vec3 delta = beamTone * conduit
+      + uAccentColor * tickGlow
+      + mix(uGridColor, uAccentColor, 0.45) * pointerGlow * (0.08 + gridLine * 1.45);
+    delta *= vertFade;
 
-    gl_FragColor = vec4(col, 1.0);
+    vec3 col = uIsLight > 0.5 ? (uBgColor - delta * 0.65) : (uBgColor + delta);
+    gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
   }
 `;
 
@@ -113,6 +109,7 @@ const MORPH_KERNEL_VERTEX = /* glsl */ `
 `;
 
 const MORPH_KERNEL_FRAGMENT = /* glsl */ `
+  uniform float uIsLight;
   varying float vLum;
   varying float vRim;
   varying float vAltMix;
@@ -122,13 +119,13 @@ const MORPH_KERNEL_FRAGMENT = /* glsl */ `
     if (dist > 0.48) discard;
     float radial = smoothstep(0.48, 0.08, dist);
 
-    vec3 white = vec3(1.0);
-    vec3 silver = vec3(0.55);
+    vec3 neutralHi = uIsLight > 0.5 ? vec3(0.12, 0.16, 0.24) : vec3(1.0);
+    vec3 neutralLo = uIsLight > 0.5 ? vec3(0.38, 0.44, 0.56) : vec3(0.2);
     vec3 cobalt = vec3(0.357, 0.486, 0.980);
-    vec3 emerald = vec3(0.204, 0.827, 0.600);
+    vec3 emerald = vec3(0.12, 0.72, 0.50);
 
-    vec3 col = mix(silver * 0.35, white, vLum);
-    col = mix(col, mix(cobalt, emerald, vAltMix * 0.35), vRim * 0.58);
+    vec3 col = mix(neutralLo, neutralHi, vLum);
+    col = mix(col, mix(cobalt, emerald, vAltMix * 0.35), vRim * 0.62);
 
     gl_FragColor = vec4(col, radial * smoothstep(0.1, 0.92, vLum + vRim * 0.4) * 0.78);
   }
@@ -180,6 +177,10 @@ export function HeroShaderCanvas({ className = '' }: HeroShaderCanvasProps) {
         uPointer: { value: new THREE.Vector2(0.5, 0.5) },
         uScroll: { value: 0 },
         uResolution: { value: new THREE.Vector2(width, height) },
+        uBgColor: { value: new THREE.Color('#000000') },
+        uGridColor: { value: new THREE.Color('#94A3B8') },
+        uAccentColor: { value: new THREE.Color('#5B7CFA') },
+        uIsLight: { value: 0 },
       },
       vertexShader: GRID_MATRIX_VERTEX,
       fragmentShader: GRID_MATRIX_FRAGMENT,
@@ -235,6 +236,7 @@ export function HeroShaderCanvas({ className = '' }: HeroShaderCanvasProps) {
         uMorphMix: { value: 0 },
         uBurst: { value: 1 },
         uPixelRatio: { value: pixelRatio },
+        uIsLight: { value: 0 },
       },
       vertexShader: MORPH_KERNEL_VERTEX,
       fragmentShader: MORPH_KERNEL_FRAGMENT,
@@ -403,6 +405,30 @@ export function HeroShaderCanvas({ className = '' }: HeroShaderCanvasProps) {
     );
     observer.observe(container);
 
+    const syncHeroTheme = () => {
+      const root = document.documentElement;
+      const isLight = root.dataset.scheme === 'light';
+      const styles = getComputedStyle(root);
+      const canvasHex = styles.getPropertyValue('--canvas').trim() || (isLight ? '#FAFAFC' : '#000000');
+      const accentHex = styles.getPropertyValue('--accent').trim() || '#5B7CFA';
+      bgMat.uniforms.uBgColor.value.set(canvasHex);
+      bgMat.uniforms.uAccentColor.value.set(accentHex);
+      bgMat.uniforms.uGridColor.value.set(isLight ? '#475569' : '#CBD5E1');
+      bgMat.uniforms.uIsLight.value = isLight ? 1 : 0;
+      dotMat.uniforms.uIsLight.value = isLight ? 1 : 0;
+      coreOccluderMat.color.set(canvasHex);
+      cageMat.color.set(isLight ? '#334155' : '#FFFFFF');
+      cageMat.opacity = isLight ? 0.22 : 0.16;
+      innerCageMat.color.set(accentHex);
+      if (ringMats[0]) ringMats[0].color.set(isLight ? '#475569' : '#FFFFFF');
+    };
+    syncHeroTheme();
+    const themeObserver = new MutationObserver(syncHeroTheme);
+    themeObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-site-theme', 'data-scheme'],
+    });
+
     window.addEventListener('pointermove', handlePointerMove, { passive: true });
     window.addEventListener('scroll', handleScroll, { passive: true });
     window.addEventListener('resize', handleResize, { passive: true });
@@ -489,6 +515,7 @@ export function HeroShaderCanvas({ className = '' }: HeroShaderCanvasProps) {
       window.cancelAnimationFrame(rafId);
       window.clearTimeout(timerId);
       observer.disconnect();
+      themeObserver.disconnect();
       window.removeEventListener('pointermove', handlePointerMove);
       window.removeEventListener('scroll', handleScroll);
       window.removeEventListener('resize', handleResize);

@@ -52,91 +52,93 @@ export function HeroSection({
       data-section="top"
       data-label="DBSUTRA"
       data-hero-section="true"
-      className="relative flex min-h-[100svh] flex-col overflow-x-clip bg-black pt-[48px]"
+      className="relative flex min-h-[100svh] flex-col overflow-x-clip bg-[var(--canvas)] pt-[52px]"
     >
-      {/* Full-viewport architectural matrix + morphing 3D database engine lattice */}
       <HeroShaderCanvas />
 
-      {/* Editorial vertical architectural text rails on desktop edges */}
+      {/* Editorial vertical architectural datum rails on desktop edges */}
       <div
         aria-hidden="true"
-        className="pointer-events-none hidden lg:flex absolute left-6 top-1/2 -translate-y-1/2 z-10 flex-col items-center gap-4 text-[10px] font-mono tracking-[0.22em] text-white/55 uppercase"
+        className="pointer-events-none hidden lg:flex absolute left-6 top-1/2 -translate-y-1/2 z-10 flex-col items-center gap-4 text-[10px] font-mono tracking-[0.22em] text-[var(--ink-faint)] uppercase"
       >
-        <span className="h-12 w-px bg-white/20" />
+        <span className="h-12 w-px bg-[var(--hairline)]" />
         <span className="vertical-rail-text">
-          <span className="text-[#5B7CFA]">RUST // GPUI</span> · ZERO ELECTRON · 42 MB RSS
+          <span className="text-[var(--accent)]">RUST // GPUI</span> · NATIVE DESKTOP IDE
         </span>
-        <span className="h-12 w-px bg-white/20" />
+        <span className="h-12 w-px bg-[var(--hairline)]" />
       </div>
       <div
         aria-hidden="true"
-        className="pointer-events-none hidden xl:flex absolute right-20 top-1/2 -translate-y-1/2 z-10 flex-col items-center gap-4 text-[10px] font-mono tracking-[0.22em] text-white/50 uppercase"
+        className="pointer-events-none hidden xl:flex absolute right-20 top-1/2 -translate-y-1/2 z-10 flex-col items-center gap-4 text-[10px] font-mono tracking-[0.22em] text-[var(--ink-faint)] uppercase"
       >
-        <span className="h-12 w-px bg-white/20" />
+        <span className="h-12 w-px bg-[var(--hairline)]" />
         <span className="vertical-rail-text-cw">
-          MULTI-ENGINE <span className="text-[#34D399]">WIRE SHELL</span> · v{RELEASE_VERSION}
+          11 ENGINES · <span className="text-[var(--success)]">v{RELEASE_VERSION}</span>
         </span>
-        <span className="h-12 w-px bg-white/20" />
+        <span className="h-12 w-px bg-[var(--hairline)]" />
       </div>
 
-      {/* Bottom transition fade cleanly into contained architectural sections */}
+      {/* Bottom fade smoothly joining hero stage into first framed section */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-black via-black/70 to-transparent"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-28"
+        style={{
+          background:
+            'linear-gradient(to top, var(--canvas) 0%, var(--hero-scrim-mid) 55%, transparent 100%)',
+        }}
       />
 
-      {/* Centered ArtCraft-inspired Poster Stage scaled smoothly to both viewport height & width */}
-      <div className="relative z-10 mx-auto flex w-full max-w-[1120px] flex-1 flex-col items-center justify-center px-4 py-5 sm:px-8 sm:py-6">
+      {/* Centered, uncrowded Poster Stage */}
+      <div className="relative z-10 mx-auto flex w-full max-w-[1280px] flex-1 flex-col items-center justify-center px-6 py-10 sm:px-10 sm:py-14">
         <div
           data-reveal-group
-          className="relative flex w-full max-w-[820px] flex-col items-center text-center"
+          className="relative flex w-full max-w-[900px] flex-col items-center text-center"
         >
-          {/* Smooth radial scrim behind wordmark & copy (zero backdrop-filter over WebGL) */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -inset-x-10 -inset-y-8 z-0"
+            className="pointer-events-none absolute -inset-x-12 -inset-y-10 z-0"
             style={{
               background:
-                'radial-gradient(closest-side, rgba(0,0,0,0.86) 46%, rgba(0,0,0,0.52) 76%, transparent 100%)',
+                'radial-gradient(closest-side, var(--hero-scrim-inner) 48%, var(--hero-scrim-mid) 78%, transparent 100%)',
             }}
           />
 
           <div className="relative z-10 flex w-full flex-col items-center">
-            {/* Animated blade-unveil DBSUTRA wordmark */}
             <HeroWordmark />
 
             <h1
               data-reveal
-              className="mt-4 font-display font-semibold tracking-[-0.03em] text-white sm:mt-5"
-              style={{ fontSize: 'clamp(1.38rem, 2.6vw, 2.2rem)', lineHeight: 1.08 }}
+              className="mt-5 font-display font-semibold tracking-[-0.03em] text-[var(--ink-strong)] sm:mt-6"
+              style={{ fontSize: 'clamp(1.5rem, 2.75vw, 2.35rem)', lineHeight: 1.12 }}
             >
-              One native DB client,{' '}
-              <span className="text-[#5B7CFA]">42 MB idle RAM.</span>
+              Eleven database engines.{' '}
+              <span className="text-[var(--accent)]">One native Rust IDE.</span>
             </h1>
 
             <p
               data-reveal
-              className="mt-2.5 max-w-[54ch] text-xs sm:text-[15px] leading-[1.58] text-[#B2B2B2]"
+              className="mt-3.5 max-w-[60ch] text-sm sm:text-base leading-[1.65] text-[var(--ink-muted)]"
             >
-              Open-source Rust &amp; GPUI workbench for PostgreSQL, MySQL, MongoDB, ClickHouse,
-              SQLite, Valkey, Redis, and Turso—with deep UI customization and zero-trust security.
+              Open-source GPU-rendered database workbench for PostgreSQL, MySQL, MariaDB, SQLite,
+              libSQL, DuckDB, MongoDB, Redis, Valkey, ClickHouse, and SQL Server—with no browser
+              runtime overhead.
             </p>
 
-            {/* Primary Auto-Detected OS Action + Secondary Action */}
+            {/* Primary OS Action + Secondary Action */}
             <div
               data-reveal
-              className="mt-5 flex w-full flex-col items-stretch justify-center gap-2.5 sm:w-auto sm:flex-row sm:items-center"
+              className="mt-7 flex w-full flex-col items-stretch justify-center gap-3 sm:w-auto sm:flex-row sm:items-center"
             >
               <a
                 href={primaryArtifact.downloadPath}
                 target="_blank"
                 rel="noopener noreferrer"
                 data-testid="hero-primary-download"
-                className="inline-flex w-full sm:w-auto min-h-[44px] items-center justify-between rounded-none bg-white font-mono text-[11px] sm:text-xs font-semibold text-black transition-all duration-150 hover:bg-[#E5E5E5] active:scale-[0.985] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5B7CFA]"
+                className="inline-flex w-full sm:w-auto min-h-[46px] items-center justify-between rounded-none bg-[var(--cta-bg)] font-mono text-xs font-semibold text-[var(--cta-ink)] transition-all duration-150 hover:bg-[var(--cta-hover)] active:scale-[0.985] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
               >
-                <span className="inline-flex min-w-0 items-center gap-2 px-4 py-2.5 sm:px-5">
+                <span className="inline-flex min-w-0 items-center gap-2.5 px-5 py-3">
                   <ArrowDownToLine
-                    className="h-4 w-4 shrink-0 text-[#5B7CFA]"
+                    className="h-4 w-4 shrink-0 text-[var(--accent)]"
                     aria-hidden="true"
                   />
                   <span className="truncate">
@@ -145,7 +147,7 @@ export function HeroSection({
                 </span>
                 <span
                   aria-hidden="true"
-                  className="inline-flex h-full shrink-0 items-center border-l border-black/15 px-3 text-black/60 sm:px-3.5"
+                  className="inline-flex h-full shrink-0 items-center border-l border-current/20 px-3.5 opacity-75"
                 >
                   {primaryArtifact.sizeMb}
                 </span>
@@ -154,21 +156,21 @@ export function HeroSection({
               <button
                 type="button"
                 onClick={onJumpToDownload}
-                className="inline-flex w-full sm:w-auto min-h-[44px] items-center justify-center gap-2 rounded-none border border-white/[0.24] bg-black/90 px-5 py-2.5 font-mono text-xs font-medium text-white transition-colors hover:border-white hover:bg-white/[0.06] whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5B7CFA]"
+                className="inline-flex w-full sm:w-auto min-h-[46px] items-center justify-center gap-2 rounded-none border border-[var(--hairline-strong)] bg-[var(--surface)]/90 px-5 py-3 font-mono text-xs font-medium text-[var(--ink-strong)] transition-colors hover:border-[var(--accent)] hover:bg-[var(--surface-elevated)] whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
               >
-                <span>All platforms</span>
-                <ArrowRight className="h-3.5 w-3.5 text-[#5B7CFA]" aria-hidden="true" />
+                <span>All platforms &amp; checksums</span>
+                <ArrowRight className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
               </button>
             </div>
 
-            {/* Slim copyable CLI bar */}
+            {/* Copyable CLI installer bar */}
             <div
               data-reveal
-              className="mt-3 flex w-full max-w-[440px] items-center justify-between gap-2 webgl-hud-surface px-3 py-1.5 text-xs"
+              className="mt-4 flex w-full max-w-[490px] items-center justify-between gap-3 webgl-hud-surface px-3.5 py-2 text-xs"
             >
               <div className="flex min-w-0 flex-1 items-center gap-2 overflow-x-auto">
-                <Terminal className="h-3.5 w-3.5 shrink-0 text-[#34D399]" aria-hidden="true" />
-                <code className="font-mono text-[#E5E5E5] select-all whitespace-nowrap">
+                <Terminal className="h-3.5 w-3.5 shrink-0 text-[var(--success)]" aria-hidden="true" />
+                <code className="font-mono text-[var(--ink)] select-all whitespace-nowrap">
                   {primaryCommand.command}
                 </code>
               </div>
@@ -176,12 +178,12 @@ export function HeroSection({
                 type="button"
                 onClick={handleCopyCommand}
                 aria-label="Copy install command"
-                className="inline-flex shrink-0 items-center gap-1.5 border border-white/[0.16] bg-white/[0.04] px-2.5 py-1 font-mono text-[11px] font-medium text-white transition-colors hover:border-white/40 hover:bg-white/[0.1] whitespace-nowrap cursor-pointer"
+                className="inline-flex shrink-0 items-center gap-1.5 border border-[var(--hairline)] bg-[var(--surface)] px-2.5 py-1 font-mono text-[11px] font-medium text-[var(--ink-strong)] transition-colors hover:border-[var(--hairline-strong)] hover:bg-[var(--surface-elevated)] whitespace-nowrap cursor-pointer"
               >
                 {copiedCli ? (
                   <>
-                    <Check className="h-3 w-3 text-[#34D399]" aria-hidden="true" />
-                    <span className="text-[#34D399]">Copied</span>
+                    <Check className="h-3 w-3 text-[var(--success)]" aria-hidden="true" />
+                    <span className="text-[var(--success)]">Copied</span>
                   </>
                 ) : (
                   <>
@@ -192,16 +194,16 @@ export function HeroSection({
               </button>
             </div>
 
-            {/* Borderless Fluid Constellation Flow of Supported DB Icons (No Squares / No Rectangles) */}
-            <div data-reveal className="mt-5 w-full max-w-[780px]">
+            {/* Spacious 11-engine interactive selector */}
+            <div data-reveal className="mt-7 w-full max-w-[840px]">
               <div
                 role="group"
                 aria-label="Supported database engines"
-                className="flex flex-wrap items-center justify-center gap-x-4 gap-y-3 sm:gap-x-7 py-2"
+                className="flex flex-wrap items-center justify-center gap-x-5 gap-y-4 sm:gap-x-7 py-2"
               >
                 {DATABASE_ENGINES.map((engine, idx) => {
                   const active = engine.id === featuredEngineId;
-                  const waveDelay = idx * 0.35;
+                  const waveDelay = idx * 0.25;
                   return (
                     <motion.button
                       key={engine.id}
@@ -210,14 +212,14 @@ export function HeroSection({
                         reducedMotion
                           ? undefined
                           : {
-                              y: [idx % 2 === 0 ? -4 : 4, idx % 2 === 0 ? 4 : -4, idx % 2 === 0 ? -4 : 4],
+                              y: [idx % 2 === 0 ? -3 : 3, idx % 2 === 0 ? 3 : -3, idx % 2 === 0 ? -3 : 3],
                             }
                       }
                       transition={
                         reducedMotion
                           ? undefined
                           : {
-                              duration: 3.6 + (idx % 3) * 0.55,
+                              duration: 3.8 + (idx % 3) * 0.5,
                               repeat: Infinity,
                               ease: 'easeInOut',
                               delay: waveDelay,
@@ -230,34 +232,38 @@ export function HeroSection({
                         onSelectEngine?.(engine.id);
                       }}
                       aria-pressed={active}
-                      className="group relative flex flex-col items-center justify-center gap-1.5 px-2 py-1 bg-transparent border-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#5B7CFA]"
+                      className="group relative flex flex-col items-center justify-center gap-1.5 px-2 py-1 bg-transparent border-0 text-[var(--ink-strong)] cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--accent)]"
                     >
                       <span
-                        className="relative flex items-center justify-center transition-transform duration-200 group-hover:-translate-y-1 group-hover:scale-125"
+                        className="relative flex items-center justify-center transition-transform duration-200 group-hover:-translate-y-1 group-hover:scale-120"
                         style={{
                           filter: active
-                            ? 'drop-shadow(0 0 12px rgba(91, 124, 250, 0.72))'
-                            : 'drop-shadow(0 0 4px rgba(0, 0, 0, 0.9))',
+                            ? 'drop-shadow(0 0 10px rgba(91, 124, 250, 0.55))'
+                            : undefined,
                         }}
                       >
                         <DatabaseEngineIcon
                           id={engine.id}
                           className={`transition-all duration-200 ${
-                            active ? 'h-6 w-6 sm:h-7 sm:w-7 scale-110' : 'h-5 w-5 sm:h-6 sm:w-6 opacity-85 group-hover:opacity-100'
+                            active
+                              ? 'h-6 w-6 sm:h-7 sm:w-7 scale-110'
+                              : 'h-5 w-5 sm:h-6 sm:w-6 opacity-85 group-hover:opacity-100'
                           }`}
                         />
                       </span>
                       <span
-                        className={`font-mono text-[10px] leading-none transition-colors ${
-                          active ? 'text-white font-semibold' : 'text-[#8E8E8E] group-hover:text-white'
+                        className={`font-mono text-[10.5px] leading-none transition-colors ${
+                          active
+                            ? 'text-[var(--ink-strong)] font-semibold'
+                            : 'text-[var(--ink-muted)] group-hover:text-[var(--ink-strong)]'
                         }`}
                       >
                         {engine.shortName}
                       </span>
                       <span
                         aria-hidden="true"
-                        className={`h-0.5 w-3 transition-all duration-200 ${
-                          active ? 'bg-[#5B7CFA] opacity-100 scale-x-100' : 'bg-transparent opacity-0 scale-x-0'
+                        className={`h-0.5 w-3.5 transition-all duration-200 ${
+                          active ? 'bg-[var(--accent)] opacity-100 scale-x-100' : 'bg-transparent opacity-0 scale-x-0'
                         }`}
                       />
                     </motion.button>
@@ -267,22 +273,22 @@ export function HeroSection({
 
               <div
                 data-testid="hero-engine-readout"
-                className="mx-auto mt-1 flex max-w-[640px] flex-wrap items-center justify-center gap-x-2.5 gap-y-1 border-t border-white/[0.14] pt-2 font-mono text-[10.5px] sm:text-[11px] text-[#8E8E8E]"
+                className="mx-auto mt-2 flex max-w-[680px] flex-wrap items-center justify-center gap-x-3 gap-y-1.5 border-t border-[var(--hairline)] pt-3 font-mono text-[11px] text-[var(--ink-muted)]"
               >
-                <span className="font-semibold text-white">{featuredEngine.name}</span>
+                <span className="font-semibold text-[var(--ink-strong)]">{featuredEngine.name}</span>
                 <span aria-hidden="true">·</span>
-                <span className="truncate text-[#B5B5B5]">{featuredEngine.wireProtocol}</span>
+                <span className="truncate text-[var(--ink)]">{featuredEngine.wireProtocol}</span>
                 <span aria-hidden="true" className="hidden sm:inline">
                   ·
                 </span>
-                <span className="hidden sm:inline text-[#34D399] tabular-nums">
-                  {featuredEngine.poolMemoryMb}
+                <span className="hidden sm:inline text-[var(--success)] tabular-nums">
+                  {featuredEngine.rustCrate}
                 </span>
                 <span aria-hidden="true">·</span>
                 <button
                   type="button"
                   onClick={() => onSelectEngine?.(featuredEngine.id)}
-                  className="inline-flex items-center gap-1 text-[#5B7CFA] hover:text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  className="inline-flex items-center gap-1 text-[var(--accent)] hover:text-[var(--ink-strong)] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   <span>Inspect driver</span>
                   <ArrowRight className="h-3 w-3" aria-hidden="true" />
@@ -290,20 +296,19 @@ export function HeroSection({
               </div>
             </div>
 
-            {/* Unboxed inline proof metadata with clean typographic separators */}
             <div
               data-reveal
-              className="mt-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 font-mono text-[11px] text-[#8E8E8E]"
+              className="mt-5 flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 font-mono text-[11px] text-[var(--ink-muted)]"
             >
-              <span className="tabular-nums text-white">v{RELEASE_VERSION}</span>
+              <span className="tabular-nums text-[var(--ink-strong)]">v{RELEASE_VERSION} Beta</span>
               <span aria-hidden="true">·</span>
-              <span className="tabular-nums">38 ms cold launch</span>
+              <span>Rust + GPUI native</span>
               <span aria-hidden="true">·</span>
-              <span className="tabular-nums">42 MB RAM</span>
+              <span>19 monitor themes</span>
               <span aria-hidden="true">·</span>
-              <span>Zero telemetry</span>
+              <span>Local-first</span>
               <span aria-hidden="true">·</span>
-              <span>Apache-2.0 &amp; MIT</span>
+              <span>Apache-2.0</span>
             </div>
           </div>
         </div>

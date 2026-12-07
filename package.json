@@ -1,7 +1,7 @@
 {
   "name": "dbsutra-website",
   "private": true,
-  "version": "0.1.0-beta.1",
+  "version": "0.1.0-beta.2",
   "description": "Official landing website for DBSutra (DB Sutra) — Native Rust & GPUI Multi-Database IDE.",
   "author": "Amit Anand <dropmail.amit@gmail.com>",
   "license": "Apache-2.0",

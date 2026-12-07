@@ -255,6 +255,72 @@ function drawDbGlyphOnContext(ctx: CanvasRenderingContext2D, id: EngineId): void
       ctx.stroke();
       break;
     }
+
+    case 'mariadb': {
+      ctx.strokeStyle = '#2DD4BF';
+      ctx.lineWidth = 1.65;
+      ctx.beginPath();
+      ctx.moveTo(4.2, 14.8);
+      ctx.bezierCurveTo(6.5, 8.2, 11.5, 5.2, 16.5, 5.4);
+      ctx.bezierCurveTo(18.5, 5.5, 19.6, 6.8, 19.8, 8.2);
+      ctx.bezierCurveTo(16.8, 8.4, 14.8, 10.2, 14.0, 13.6);
+      ctx.stroke();
+
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(4.5, 18.2);
+      ctx.lineTo(19.5, 18.2);
+      ctx.moveTo(7.2, 15.6);
+      ctx.lineTo(16.8, 15.6);
+      ctx.stroke();
+      break;
+    }
+
+    case 'duckdb': {
+      ctx.strokeStyle = '#FACC15';
+      ctx.lineWidth = 1.7;
+      ctx.beginPath();
+      ctx.arc(11.5, 12, 7.6, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.fillStyle = '#FACC15';
+      ctx.beginPath();
+      ctx.arc(10.2, 11.4, 2.2, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(13.2, 11.4);
+      ctx.lineTo(17.2, 11.4);
+      ctx.stroke();
+      break;
+    }
+
+    case 'mssql': {
+      ctx.strokeStyle = '#EF4444';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.ellipse(12, 6.2, 7, 2.5, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(5, 6.2);
+      ctx.lineTo(5, 17.6);
+      ctx.ellipse(12, 17.6, 7, 2.5, 0, Math.PI, 0, true);
+      ctx.lineTo(19, 6.2);
+      ctx.stroke();
+
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(9, 10.6);
+      ctx.lineTo(15, 10.6);
+      ctx.moveTo(9, 14.2);
+      ctx.lineTo(15, 14.2);
+      ctx.stroke();
+      break;
+    }
   }
 
   ctx.restore();

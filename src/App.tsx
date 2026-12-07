@@ -7,6 +7,7 @@ import {
   formatDetectedEnvironment,
   type DetectedEnvironment,
 } from './utils/osDetect';
+import { useSiteTheme } from './utils/themes';
 import { prefersReducedMotion } from './utils/webglDetect';
 import { Navbar } from './components/Navbar';
 import { IntroConductor } from './components/IntroConductor';
@@ -16,8 +17,8 @@ import { HeroSection } from './components/HeroSection';
 import { DatabasesSection } from './components/DatabasesSection';
 import { CustomizationSecuritySection } from './components/CustomizationSecuritySection';
 import { ArchitectureBento } from './components/ArchitectureBento';
-import { EcosystemSection } from './components/EcosystemSection';
 import { PinnedPipelineSection } from './components/PinnedPipelineSection';
+import { EcosystemSection } from './components/EcosystemSection';
 import { OwnershipSection } from './components/OwnershipSection';
 import { BenchmarksSection } from './components/BenchmarksSection';
 import { FaqSection } from './components/FaqSection';
@@ -40,9 +41,9 @@ interface NavigatorWithUAData extends Navigator {
 export default function App() {
   const [env, setEnv] = useState<DetectedEnvironment>(SSR_DEFAULT_ENV);
   const [selectedEngineId, setSelectedEngineId] = useState<EngineId>('postgresql');
+  const { themeId, resolvedScheme, setThemeId } = useSiteTheme();
   const lenisRef = useRef<Lenis | null>(null);
 
-  // Client-side OS & CPU architecture detection (runs post-hydration for zero SSR mismatch)
   useEffect(() => {
     const nav = window.navigator as NavigatorWithUAData;
     const baseDetected = detectEnvironmentFromHints({
@@ -66,12 +67,11 @@ export default function App() {
           );
         })
         .catch(() => {
-          // Retain standard User-Agent detection on rejection
+          // Retain base User-Agent detection on rejection
         });
     }
   }, []);
 
-  // Lenis smooth scrolling synchronized with GSAP ScrollTrigger
   useEffect(() => {
     if (typeof window === 'undefined' || prefersReducedMotion()) return;
     gsap.registerPlugin(ScrollTrigger);
@@ -113,7 +113,7 @@ export default function App() {
     if (!el) return;
 
     if (lenisRef.current) {
-      lenisRef.current.scrollTo(el, { offset: -48 });
+      lenisRef.current.scrollTo(el, { offset: -56 });
     } else {
       el.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
@@ -141,10 +141,16 @@ export default function App() {
   );
 
   return (
-    <div className="min-h-screen bg-black text-white">
+    <div className="min-h-screen bg-[var(--canvas)] text-[var(--ink)] transition-colors duration-200">
       <IntroConductor />
       <RevealManager />
-      <Navbar env={env} onNavigate={handleNavigate} />
+      <Navbar
+        env={env}
+        themeId={themeId}
+        resolvedScheme={resolvedScheme}
+        onChangeTheme={setThemeId}
+        onNavigate={handleNavigate}
+      />
       <ScrollRuler onJumpToSection={handleNavigate} onScrubPercent={handleScrubPercent} />
 
       <main id="main">
@@ -167,7 +173,12 @@ export default function App() {
         <DownloadSection env={env} />
       </main>
 
-      <SiteFooter onNavigate={handleNavigate} />
+      <SiteFooter
+        themeId={themeId}
+        resolvedScheme={resolvedScheme}
+        onChangeTheme={setThemeId}
+        onNavigate={handleNavigate}
+      />
     </div>
   );
 }

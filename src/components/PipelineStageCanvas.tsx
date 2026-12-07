@@ -75,6 +75,7 @@ const MORPH_PARTICLE_VERTEX = /* glsl */ `
 const MORPH_PARTICLE_FRAGMENT = /* glsl */ `
   uniform int uMode;
   uniform float uExplode;
+  uniform float uIsLight;
   varying float vEnergy;
   varying float vStageMix;
   varying float vDepth;
@@ -86,13 +87,13 @@ const MORPH_PARTICLE_FRAGMENT = /* glsl */ `
 
     float softAlpha = pow(1.0 - d * 2.0, uMode == 0 ? 1.55 : 0.8);
 
-    vec3 white = vec3(1.0);
+    vec3 baseNeutral = uIsLight > 0.5 ? vec3(0.10, 0.14, 0.24) : vec3(0.90);
     vec3 cobalt = vec3(0.357, 0.486, 0.980);
-    vec3 emerald = vec3(0.204, 0.827, 0.600);
-    vec3 amber = vec3(0.984, 0.749, 0.141);
+    vec3 emerald = vec3(0.12, 0.72, 0.50);
+    vec3 amber = vec3(0.92, 0.65, 0.08);
 
     vec3 stageAccent = mix(cobalt, mix(amber, emerald, smoothstep(0.45, 1.0, vStageMix)), smoothstep(0.0, 0.65, vStageMix));
-    vec3 color = mix(white * 0.88, stageAccent, clamp(vEnergy * 0.65 + uExplode * 0.25, 0.0, 1.0));
+    vec3 color = mix(baseNeutral, stageAccent, clamp(vEnergy * 0.65 + uExplode * 0.25, 0.0, 1.0));
 
     float opacity = softAlpha * mix(0.92, 0.36, vDepth) * (uMode == 2 ? 0.45 : 0.95);
     gl_FragColor = vec4(color, opacity);
@@ -281,6 +282,7 @@ export function PipelineStageCanvas({
         uExplode: { value: 0 },
         uPixelRatio: { value: pixelRatio },
         uMode: { value: 0 },
+        uIsLight: { value: 0 },
       },
       vertexShader: MORPH_PARTICLE_VERTEX,
       fragmentShader: MORPH_PARTICLE_FRAGMENT,
@@ -353,6 +355,29 @@ export function PipelineStageCanvas({
     if (!isSoftwareGl) {
       renderer.compile(scene, camera);
     }
+
+    const syncStageTheme = () => {
+      const root = document.documentElement;
+      const isLight = root.dataset.scheme === 'light';
+      const styles = getComputedStyle(root);
+      const canvasHex = styles.getPropertyValue('--canvas').trim() || (isLight ? '#FAFAFC' : '#020203');
+      const accentHex = styles.getPropertyValue('--accent').trim() || '#5B7CFA';
+      scene.background = new THREE.Color(canvasHex);
+      scene.fog = new THREE.FogExp2(canvasHex, 0.055);
+      cloudMat.uniforms.uIsLight.value = isLight ? 1 : 0;
+      cloudMat.blending = isLight ? THREE.NormalBlending : THREE.AdditiveBlending;
+      cloudMat.needsUpdate = true;
+      coreMat.color.set(isLight ? '#334155' : '#111216');
+      outerCageMat.color.set(accentHex);
+      gimbalMatWhite.color.set(isLight ? '#475569' : '#FFFFFF');
+      gimbalMatCobalt.color.set(accentHex);
+    };
+    syncStageTheme();
+    const themeObserver = new MutationObserver(syncStageTheme);
+    themeObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-site-theme', 'data-scheme'],
+    });
 
     // Pre-allocated state helpers (Zero GC in tick loop)
     let smoothMorph = 0;
@@ -475,6 +500,7 @@ export function PipelineStageCanvas({
       window.cancelAnimationFrame(rafId);
       window.clearTimeout(timerId);
       observer.disconnect();
+      themeObserver.disconnect();
       window.removeEventListener('resize', handleResize);
       controls.dispose();
       envTarget.dispose();

@@ -53,7 +53,7 @@ export function ScrollRuler({ onJumpToSection, onScrubPercent }: ScrollRulerProp
   // Falls back cleanly on smaller viewports / coarse touch devices so content never gets crowded.
   useEffect(() => {
     const mobileUa = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
-    const fineMq = window.matchMedia('(pointer: fine) and (hover: hover) and (min-width: 1360px)');
+    const fineMq = window.matchMedia('(pointer: fine) and (hover: hover) and (min-width: 1440px)');
     const motionMq = window.matchMedia('(prefers-reduced-motion: no-preference)');
 
     const apply = () => {
@@ -409,7 +409,7 @@ export function ScrollRuler({ onJumpToSection, onScrubPercent }: ScrollRulerProp
           style={{
             backdropFilter: 'blur(9px)',
             WebkitBackdropFilter: 'blur(9px)',
-            backgroundColor: 'rgba(0, 0, 0, 0.52)',
+            backgroundColor: 'var(--eyebrow-bg)',
             maskImage: 'linear-gradient(to left, black 42%, transparent 100%)',
             WebkitMaskImage: 'linear-gradient(to left, black 42%, transparent 100%)',
           }}
@@ -435,7 +435,7 @@ export function ScrollRuler({ onJumpToSection, onScrubPercent }: ScrollRulerProp
                 ref={(el) => {
                   lineRefs.current[i] = el;
                 }}
-                className="absolute right-0 top-0 block bg-white"
+                className="absolute right-0 top-0 block bg-[var(--ink-strong)]"
                 style={{
                   width: t.major ? 14 : 7,
                   height: 1,
@@ -448,7 +448,7 @@ export function ScrollRuler({ onJumpToSection, onScrubPercent }: ScrollRulerProp
                   ref={(el) => {
                     labelRefs.current[i] = el;
                   }}
-                  className="absolute -translate-y-1/2 font-mono text-white"
+                  className="absolute -translate-y-1/2 font-mono text-[var(--ink-strong)]"
                   style={{
                     right: 17,
                     top: 0,
@@ -472,9 +472,9 @@ export function ScrollRuler({ onJumpToSection, onScrubPercent }: ScrollRulerProp
             className="absolute inset-x-0 top-0"
             style={{ height: 0, opacity: 0 }}
           >
-            <div className="absolute inset-0 bg-white opacity-10" />
-            <span className="absolute inset-x-0 top-0 block h-px bg-white/50" />
-            <span className="absolute inset-x-0 bottom-0 block h-px bg-white/50" />
+            <div className="absolute inset-0 bg-[var(--ink-strong)] opacity-10" />
+            <span className="absolute inset-x-0 top-0 block h-px bg-[var(--ink-strong)]/50" />
+            <span className="absolute inset-x-0 bottom-0 block h-px bg-[var(--ink-strong)]/50" />
           </div>
         )}
 
@@ -486,12 +486,12 @@ export function ScrollRuler({ onJumpToSection, onScrubPercent }: ScrollRulerProp
           style={{ height: 0 }}
         >
           <span
-            className="absolute inset-x-0 top-0 block h-px bg-[#5B7CFA]"
-            style={{ boxShadow: '0 0 8px rgba(91, 124, 250, 0.85)' }}
+            className="absolute inset-x-0 top-0 block h-px bg-[var(--accent)]"
+            style={{ boxShadow: '0 0 8px var(--accent)' }}
           />
           <span
             ref={readoutRef}
-            className="absolute right-1 whitespace-nowrap font-mono text-[#8BA4FF]"
+            className="absolute right-1 whitespace-nowrap font-mono text-[var(--accent-bright)]"
             style={{ top: 4, fontSize: 9, letterSpacing: '0.08em' }}
           >
             <span className="ruler-digits">
@@ -523,7 +523,7 @@ export function ScrollRuler({ onJumpToSection, onScrubPercent }: ScrollRulerProp
           style={{ width: railW, height: 0, opacity: 0, top: 0 }}
         >
           <div
-            className="absolute right-0 block bg-white"
+            className="absolute right-0 block bg-[var(--ink-strong)]"
             style={{ top: -1, width: railW, height: 2 }}
           />
         </div>

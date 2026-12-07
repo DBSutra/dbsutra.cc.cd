@@ -8,34 +8,34 @@ interface FaqItem {
 
 const FAQ_ITEMS: FaqItem[] = [
   {
-    question: 'Which databases and protocols are natively supported without plugins?',
+    question: 'Which databases does DBSutra support out of the box?',
     answer:
-      'Out of the box, DBSutra compiles dedicated async Rust drivers for PostgreSQL, MySQL, MongoDB, ClickHouse, SQLite (plus SQLCipher), Valkey, Redis, and Turso / libSQL. Every protocol speaks its native binary or RESP3 format directly over tokio + rustls.',
+      'DBSutra compiles built-in Rust drivers for 11 engines: PostgreSQL, MySQL, MariaDB, SQLite, libSQL / Turso, DuckDB, MongoDB, Redis, Valkey, ClickHouse, and Microsoft SQL Server. Network protocols use pure-Rust TLS (rustls) with no separate OpenSSL, JRE, or ODBC setup.',
   },
   {
-    question: 'How does DBSutra stay around 42 MB of RAM compared to DataGrip or Electron clients?',
+    question: 'Does DBSutra adapt to OLED monitors and bright daylight screens?',
     answer:
-      'DBSutra ships zero JVM and zero embedded browser engine. Query result tables virtualize rows straight into a compact Rust arena, and GPUI renders only the visible cells in batched hardware draw calls.',
+      'Yes. Both the desktop IDE and this website include monitor-calibrated Dark, Light, and True Black (OLED) themes. On OLED displays, True Black keeps backgrounds pure #000000 while keeping every border, divider, and muted label crisp and legible.',
   },
   {
-    question: 'How customizable is the UI, frontend workspace, and keyboard workflow?',
+    question: 'Can I customize Data Grid type colors and hide column data types?',
     answer:
-      'Everything from split-pane topologies, Vim/Emacs/custom chord keymaps, connection-frame warning stripes, row density, typography, and WGSL surface themes configures declaratively in ~/.config/dbsutra/dbsutra.toml with live hot-reload.',
+      'Yes. In the Data Grid toolbar and the Grid & Types Customize subtab, you can toggle column type badges in headers (just like pinning the # serial column), set left/center/right alignment, and pick distinct colors per data category.',
   },
   {
-    question: 'How are database credentials, SSH keys, and production tables protected?',
+    question: 'How does the Explorer handle non-SQL engines like MongoDB and Redis?',
     answer:
-      'Passwords and TLS certificates never hit disk in plaintext: DBSutra stores secrets strictly inside macOS Keychain, Linux SecretService, or Windows Credential Manager, runs SSH bastions in memory, and supports per-connection Read-Only Locks and mutation confirmation diffs.',
+      'Explorer automatically tailors its tree hierarchy per engine—showing schemas and routines for PostgreSQL, databases/events/procedures for MySQL/MariaDB, collections and indexes with $jsonSchema DDL specs for MongoDB, and key patterns for Redis/Valkey.',
   },
   {
-    question: 'Does DBSutra phone home or send queries through cloud telemetry servers?',
+    question: 'How do I verify downloaded installers?',
     answer:
-      'Never. DBSutra runs 100% locally and works completely air-gapped out of the box. Every release binary is reproducible and verifiable via published SHA-256 digests and Sigstore Cosign attestations.',
+      'Every GitHub Release publishes SHA256SUMS.txt alongside macOS Universal DMG/PKG, Windows MSI/EXE/ZIP, Linux AppImage/DEB/RPM, and source tarballs. Click any SHA-256 button below to inspect its digest and verification command.',
   },
   {
-    question: 'Can my team inspect or extend DBSutra crates under an open-source license?',
+    question: 'What license does DBSutra use and can I contribute?',
     answer:
-      'Yes. All core database codecs, vault cryptography, and GPUI panels are dual-licensed under Apache-2.0—free for individuals, startups, and regulated enterprises.',
+      'DBSutra is open source under the Apache-2.0 license on GitHub (DBSutra/DBSutra). Pull requests for drivers, UI components, themes, and documentation are welcome.',
   },
 ];
 
@@ -45,38 +45,43 @@ export function FaqSection() {
       <SectionEyebrow
         index="08"
         label="Technical FAQ"
-        annotation="Databases, security & customization answers"
+        annotation="Supported engines, themes, customization & releases"
       />
 
-      <div className="px-5 py-16 sm:px-6 md:px-10 md:py-20">
-        <h2
-          data-reveal
-          className="max-w-2xl font-display text-3xl font-semibold tracking-[-0.03em] text-white sm:text-4xl lg:text-[42px] lg:leading-[1.1]"
-        >
-          Questions engineers ask before switching their primary DB client.
-        </h2>
-      </div>
+      <div className="px-6 py-20 sm:px-10 md:py-24 lg:px-12">
+        <div className="mb-12">
+          <h2
+            data-reveal
+            className="max-w-2xl font-display text-3xl font-semibold tracking-[-0.03em] text-[var(--ink-strong)] sm:text-4xl lg:text-[42px] lg:leading-[1.1]"
+          >
+            Common questions from database engineers.
+          </h2>
+        </div>
 
-      <div className="flex flex-col gap-px border-t border-white/[0.14] bg-white/[0.14]">
-        {FAQ_ITEMS.map((item, idx) => (
-          <details key={item.question} className="group bg-black">
-            <summary className="flex cursor-pointer list-none items-center gap-4 px-5 py-6 sm:px-6 lg:px-10 [&::-webkit-details-marker]:hidden hover:bg-[#060606] transition-colors">
-              <span className="hud-label w-8 shrink-0 text-[#5B7CFA] tabular-nums">
-                {String(idx + 1).padStart(2, '0')}
-              </span>
-              <span className="flex-1 font-display text-base sm:text-lg font-medium tracking-[-0.015em] text-white">
-                {item.question}
-              </span>
-              <Plus
-                aria-hidden="true"
-                className="h-4 w-4 shrink-0 text-[#737373] transition-transform duration-150 group-open:rotate-45 group-open:text-[#5B7CFA]"
-              />
-            </summary>
-            <p className="max-w-3xl px-5 pb-7 pl-17 text-sm leading-relaxed text-[#9A9A9A] sm:px-6 sm:pl-[4.5rem] lg:px-10 lg:pl-[5.5rem]">
-              {item.answer}
-            </p>
-          </details>
-        ))}
+        <div className="flex flex-col gap-3">
+          {FAQ_ITEMS.map((item, idx) => (
+            <details
+              key={item.question}
+              className="group border border-[var(--hairline)] bg-[var(--surface)] transition-colors open:border-[var(--hairline-strong)]"
+            >
+              <summary className="flex cursor-pointer list-none items-center gap-4 px-6 py-5 sm:px-8 sm:py-6 [&::-webkit-details-marker]:hidden hover:bg-[var(--surface-elevated)]/60 transition-colors">
+                <span className="hud-label w-8 shrink-0 text-[var(--accent)] tabular-nums">
+                  {String(idx + 1).padStart(2, '0')}
+                </span>
+                <span className="flex-1 font-display text-base sm:text-lg font-medium tracking-[-0.015em] text-[var(--ink-strong)]">
+                  {item.question}
+                </span>
+                <Plus
+                  aria-hidden="true"
+                  className="h-4 w-4 shrink-0 text-[var(--ink-faint)] transition-transform duration-150 group-open:rotate-45 group-open:text-[var(--accent)]"
+                />
+              </summary>
+              <p className="max-w-3xl px-6 pb-7 pl-[4.25rem] text-sm leading-relaxed text-[var(--ink-muted)] sm:px-8 sm:pl-[5rem]">
+                {item.answer}
+              </p>
+            </details>
+          ))}
+        </div>
       </div>
     </SectionShell>
   );

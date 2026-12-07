@@ -1,146 +1,154 @@
 import { useState } from 'react';
-import { Check, Copy, Keyboard, LayoutGrid, Lock, ShieldAlert, Sliders } from 'lucide-react';
+import { Check, Copy, Eye, LayoutGrid, Lock, Palette, ShieldAlert, Sliders } from 'lucide-react';
 import { SectionEyebrow, SectionShell } from './SectionShell';
 
-type LayoutPresetId = 'triple' | 'split' | 'zen';
-type KeymapId = 'vim' | 'standard' | 'emacs';
-type SecurityPostureId = 'readonly-lock' | 'mtls-bastion' | 'airgap';
+type LayoutPresetId = 'datagrip-studio' | 'vscode-minimal' | 'side-by-side';
+type DisplayThemeId = 'true-black-oled' | 'modern-dark' | 'daylight-crisp' | 'paper-soft';
+type SafetyPostureId = 'read-only-prod' | 'tls-require' | 'dev-mutable';
 
-const LAYOUT_PRESETS: { id: LayoutPresetId; label: string; cols: string; summary: string }[] = [
+const LAYOUT_PRESETS: { id: LayoutPresetId; label: string; summary: string }[] = [
   {
-    id: 'triple',
-    label: 'Schema + SQL + Grid',
-    cols: 'grid-cols-12',
-    summary: 'Three-pane command workbench with live schema tree and row inspector',
+    id: 'datagrip-studio',
+    label: 'Studio Dock',
+    summary: 'Explorer left, SQL editor top-center, Data Grid below, and Inspector / DDL right.',
   },
   {
-    id: 'split',
-    label: '50/50 Query & Table',
-    cols: 'grid-cols-2',
-    summary: 'Side-by-side query buffer and 120Hz virtualized binary result grid',
+    id: 'vscode-minimal',
+    label: 'Minimal Split',
+    summary: 'Compact Explorer beside full-height SQL console and stacked Data Grid.',
   },
   {
-    id: 'zen',
-    label: 'Zen Fullscreen SQL',
-    cols: 'grid-cols-1',
-    summary: 'Distraction-free single buffer with inline bottom EXPLAIN drawer',
+    id: 'side-by-side',
+    label: 'Side-by-Side',
+    summary: 'Query editor and tabular Data Grid placed cleanly beside one another.',
   },
 ];
 
-const KEYMAP_PRESETS: { id: KeymapId; label: string; bindingHint: string }[] = [
-  { id: 'vim', label: 'Vim Modal', bindingHint: 'SPC q · RUN  |  g t · NEXT TAB  |  :w · COMMIT' },
-  { id: 'standard', label: 'Standard IDE', bindingHint: 'CMD+ENTER · RUN  |  CMD+P · SWITCH DB  |  CMD+K · VAULT' },
-  { id: 'emacs', label: 'Emacs Chords', bindingHint: 'C-c C-c · RUN  |  C-x b · SWITCH BUFFER  |  M-x · COMMAND' },
+const THEME_PRESETS: { id: DisplayThemeId; label: string; badge: string }[] = [
+  { id: 'true-black-oled', label: 'True Black (OLED)', badge: 'OLED #000000' },
+  { id: 'modern-dark', label: 'Modern Dark', badge: 'Balanced IPS' },
+  { id: 'daylight-crisp', label: 'Daylight Crisp', badge: 'Bright Sun' },
+  { id: 'paper-soft', label: 'Soft Paper', badge: 'Warm Eye-Care' },
 ];
 
-const SECURITY_POSTURES: {
-  id: SecurityPostureId;
+const SAFETY_POSTURES: {
+  id: SafetyPostureId;
   label: string;
   badgeColor: string;
   summary: string;
-  tomlSnippet: string;
+  envLabel: string;
+  tlsLabel: string;
 }[] = [
   {
-    id: 'readonly-lock',
-    label: 'Prod Read-Only Guard',
+    id: 'read-only-prod',
+    label: 'Prod Read-Only Lock',
     badgeColor: '#F87171',
-    summary: 'Blocks DELETE/TRUNCATE/DROP until double-confirmed in an isolated transaction diff modal.',
-    tomlSnippet: `guardrail = "confirm_mutations"\nmax_rows_unbounded = 10000\nrequire_where_clause = true`,
+    summary: 'Marks the profile PROD + Read-Only so accidental edits and destructive writes are blocked.',
+    envLabel: 'PROD · Read-Only',
+    tlsLabel: 'require',
   },
   {
-    id: 'mtls-bastion',
-    label: 'SSH Bastion + mTLS',
+    id: 'tls-require',
+    label: 'Staging + Rustls TLS',
     badgeColor: '#5B7CFA',
-    summary: 'Terminates Ed25519 SSH tunnels and X.509 client certificates strictly inside Rust memory.',
-    tomlSnippet: `tunnel = "ed25519-bastion"\ntls_min_version = "1.3"\nkeychain_vault = "os_native"`,
+    summary: 'Requires pure-Rust TLS verification via rustls + webpki-roots with staged SQL diffs.',
+    envLabel: 'STAGING · Staged Diff',
+    tlsLabel: 'require',
   },
   {
-    id: 'airgap',
-    label: 'Zero-Telemetry Airgap',
+    id: 'dev-mutable',
+    label: 'Local Dev Sandbox',
     badgeColor: '#34D399',
-    summary: 'Disables all outbound DNS/update checks; keeps credentials & query history encrypted locally.',
-    tomlSnippet: `telemetry = false\noffline_mode = true\nhistory_cipher = "xchacha20poly1305"`,
+    summary: 'Allows inline grid edits, cell inspector staging, and rapid local schema iteration.',
+    envLabel: 'LOCAL · Editable Grid',
+    tlsLabel: 'prefer',
   },
 ];
 
 export function CustomizationSecuritySection() {
-  const [layoutPreset, setLayoutPreset] = useState<LayoutPresetId>('triple');
-  const [keymap, setKeymap] = useState<KeymapId>('vim');
-  const [securityPosture, setSecurityPosture] = useState<SecurityPostureId>('mtls-bastion');
-  const [copiedToml, setCopiedToml] = useState(false);
+  const [layoutPreset, setLayoutPreset] = useState<LayoutPresetId>('datagrip-studio');
+  const [themePreset, setThemePreset] = useState<DisplayThemeId>('true-black-oled');
+  const [safetyPosture, setSafetyPosture] = useState<SafetyPostureId>('read-only-prod');
+  const [showColumnTypes, setShowColumnTypes] = useState(true);
+  const [pinSerialColumn, setPinSerialColumn] = useState(true);
+  const [copiedPrefs, setCopiedPrefs] = useState(false);
 
   const activeLayout = LAYOUT_PRESETS.find((l) => l.id === layoutPreset) || LAYOUT_PRESETS[0];
-  const activeKeymap = KEYMAP_PRESETS.find((k) => k.id === keymap) || KEYMAP_PRESETS[0];
-  const activeSecurity =
-    SECURITY_POSTURES.find((s) => s.id === securityPosture) || SECURITY_POSTURES[1];
+  const activeTheme = THEME_PRESETS.find((t) => t.id === themePreset) || THEME_PRESETS[0];
+  const activeSafety =
+    SAFETY_POSTURES.find((s) => s.id === safetyPosture) || SAFETY_POSTURES[0];
 
-  const liveToml = `# ~/.config/dbsutra/dbsutra.toml
-[ui]
-layout = "${activeLayout.id}"
-keymap = "${activeKeymap.id}"
-row_height_px = 26
-frame_pace_hz = 120
+  const liveJson = JSON.stringify(
+    {
+      active_theme_id: activeTheme.id,
+      layout_preset: activeLayout.id,
+      show_column_types: showColumnTypes,
+      pin_serial_column: pinSerialColumn,
+      explorer_detailed: true,
+      connection: {
+        environment: activeSafety.envLabel.split(' ')[0],
+        read_only: safetyPosture === 'read-only-prod',
+        tls_mode: activeSafety.tlsLabel,
+      },
+    },
+    null,
+    2,
+  );
 
-[security]
-profile = "${activeSecurity.id}"
-${activeSecurity.tomlSnippet}`;
-
-  const handleCopyToml = async () => {
+  const handleCopyPrefs = async () => {
     try {
-      await navigator.clipboard.writeText(liveToml);
+      await navigator.clipboard.writeText(liveJson);
     } catch {
       // Clipboard fallback
     }
-    setCopiedToml(true);
-    window.setTimeout(() => setCopiedToml(false), 1600);
+    setCopiedPrefs(true);
+    window.setTimeout(() => setCopiedPrefs(false), 1600);
   };
 
   return (
     <SectionShell id="security" rulerLabel="CUSTOMIZE">
       <SectionEyebrow
         index="02"
-        label="UI Customization & Security"
-        annotation="Declarative TOML profiles · Zero-trust local vaults"
+        label="Customize Studio & Controls"
+        annotation="19 display themes · Grid type styling · Local safety guards"
       />
 
-      <div className="px-5 py-16 sm:px-6 md:py-24 lg:px-10">
-        <div className="mb-14 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+      <div className="px-6 py-20 sm:px-10 md:py-24 lg:px-12">
+        <div className="mb-14 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-2xl">
             <h2
               data-reveal
-              className="text-3xl font-semibold tracking-[-0.03em] text-white sm:text-4xl lg:text-[42px] lg:leading-[1.08]"
+              className="text-3xl font-semibold tracking-[-0.03em] text-[var(--ink-strong)] sm:text-4xl lg:text-[42px] lg:leading-[1.1]"
             >
-              Every pane customizable.{' '}
-              <span className="text-[#34D399]">Zero-trust by default.</span>
+              Every panel, color, and column{' '}
+              <span className="text-[var(--success)]">adapted to your display.</span>
             </h2>
           </div>
-          <p data-reveal className="max-w-md text-sm leading-relaxed text-[#9A9A9A]">
-            Configure workspace splits, modal keybindings, WGSL surface shaders, and hardware-backed
-            TLS/SSH security policies in one inspectable local file.
+          <p data-reveal className="max-w-md text-sm sm:text-base leading-relaxed text-[var(--ink-muted)]">
+            Configure dockable panels, pitch-black OLED and daylight themes, per-type Data Grid colors
+            and alignment, column type headers, and Read-Only production locks directly inside the IDE.
           </p>
         </div>
 
-        {/* Interactive Configurator Grid */}
-        <div className="relative border border-white/[0.16] bg-black">
+        <div className="relative border border-[var(--hairline-strong)] bg-[var(--surface)]">
           <span aria-hidden="true" className="grid-crosshair -top-[4px] -left-[4px]" />
           <span aria-hidden="true" className="grid-crosshair -top-[4px] -right-[4px]" />
           <span aria-hidden="true" className="grid-crosshair -bottom-[4px] -left-[4px]" />
           <span aria-hidden="true" className="grid-crosshair -bottom-[4px] -right-[4px]" />
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-white/[0.14]">
-            {/* Left Controls + Live dbsutra.toml Output */}
-            <div className="p-6 sm:p-8 lg:col-span-5 flex flex-col justify-between gap-7 bg-[#040404]">
+          <div className="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-[var(--hairline)]">
+            {/* Controls + Live preferences.json Preview */}
+            <div className="p-7 sm:p-9 lg:col-span-5 flex flex-col justify-between gap-7 bg-[var(--surface-sunken)]">
               <div className="space-y-6">
-                {/* Control Group 1: UI Layout */}
                 <div>
-                  <div className="flex items-center gap-2 font-mono text-xs text-white mb-2.5">
-                    <LayoutGrid className="h-3.5 w-3.5 text-[#5B7CFA]" aria-hidden="true" />
-                    <span>Workspace Pane Topology</span>
+                  <div className="flex items-center gap-2 font-mono text-xs text-[var(--ink-strong)] mb-2.5">
+                    <LayoutGrid className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
+                    <span>Dockable Workspace Layout</span>
                   </div>
                   <div
                     role="group"
-                    aria-label="Workspace pane topology"
-                    className="grid grid-cols-1 sm:grid-cols-3 border border-white/[0.16] bg-black"
+                    aria-label="Workspace layout preset"
+                    className="grid grid-cols-1 sm:grid-cols-3 border border-[var(--hairline)] bg-[var(--canvas)]"
                   >
                     {LAYOUT_PRESETS.map((preset) => {
                       const active = layoutPreset === preset.id;
@@ -150,10 +158,10 @@ ${activeSecurity.tomlSnippet}`;
                           type="button"
                           aria-pressed={active}
                           onClick={() => setLayoutPreset(preset.id)}
-                          className={`px-3 py-2 font-mono text-[11px] text-left sm:text-center border-b sm:border-b-0 sm:border-r last:border-b-0 last:border-r-0 border-white/[0.14] transition-colors cursor-pointer ${
+                          className={`px-3 py-2.5 font-mono text-[11px] text-left sm:text-center border-b sm:border-b-0 sm:border-r last:border-b-0 last:border-r-0 border-[var(--hairline)] transition-colors cursor-pointer ${
                             active
-                              ? 'bg-white text-black font-semibold'
-                              : 'bg-black text-[#8A8A8A] hover:text-white'
+                              ? 'bg-[var(--cta-bg)] text-[var(--cta-ink)] font-semibold'
+                              : 'text-[var(--ink-muted)] hover:text-[var(--ink-strong)]'
                           }`}
                         >
                           {preset.label}
@@ -163,29 +171,28 @@ ${activeSecurity.tomlSnippet}`;
                   </div>
                 </div>
 
-                {/* Control Group 2: Keymap Mode */}
                 <div>
-                  <div className="flex items-center gap-2 font-mono text-xs text-white mb-2.5">
-                    <Keyboard className="h-3.5 w-3.5 text-[#34D399]" aria-hidden="true" />
-                    <span>Input &amp; Keymap Chords</span>
+                  <div className="flex items-center gap-2 font-mono text-xs text-[var(--ink-strong)] mb-2.5">
+                    <Palette className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
+                    <span>Monitor &amp; Lighting Theme</span>
                   </div>
                   <div
                     role="group"
-                    aria-label="Keymap mode"
-                    className="grid grid-cols-3 border border-white/[0.16] bg-black"
+                    aria-label="Monitor display theme"
+                    className="grid grid-cols-2 border border-[var(--hairline)] bg-[var(--canvas)]"
                   >
-                    {KEYMAP_PRESETS.map((item) => {
-                      const active = keymap === item.id;
+                    {THEME_PRESETS.map((item) => {
+                      const active = themePreset === item.id;
                       return (
                         <button
                           key={item.id}
                           type="button"
                           aria-pressed={active}
-                          onClick={() => setKeymap(item.id)}
-                          className={`px-3 py-2 font-mono text-[11px] border-r last:border-r-0 border-white/[0.14] transition-colors cursor-pointer whitespace-nowrap ${
+                          onClick={() => setThemePreset(item.id)}
+                          className={`px-3 py-2.5 font-mono text-[11px] border-b border-r border-[var(--hairline)] transition-colors cursor-pointer text-left ${
                             active
-                              ? 'bg-white text-black font-semibold'
-                              : 'bg-black text-[#8A8A8A] hover:text-white'
+                              ? 'bg-[var(--cta-bg)] text-[var(--cta-ink)] font-semibold'
+                              : 'text-[var(--ink-muted)] hover:text-[var(--ink-strong)]'
                           }`}
                         >
                           {item.label}
@@ -195,41 +202,74 @@ ${activeSecurity.tomlSnippet}`;
                   </div>
                 </div>
 
-                {/* Control Group 3: Security Guardrail */}
+                {/* Live DataGrid header toggles */}
                 <div>
-                  <div className="flex items-center gap-2 font-mono text-xs text-white mb-2.5">
-                    <Lock className="h-3.5 w-3.5 text-[#FBBF24]" aria-hidden="true" />
-                    <span>Connection Security Posture</span>
+                  <div className="flex items-center gap-2 font-mono text-xs text-[var(--ink-strong)] mb-2.5">
+                    <Eye className="h-3.5 w-3.5 text-[var(--success)]" aria-hidden="true" />
+                    <span>Data Grid Header Toggles</span>
+                  </div>
+                  <div className="flex flex-wrap gap-2.5">
+                    <button
+                      type="button"
+                      aria-pressed={showColumnTypes}
+                      onClick={() => setShowColumnTypes((v) => !v)}
+                      className={`px-3.5 py-2 border font-mono text-[11px] transition-colors cursor-pointer ${
+                        showColumnTypes
+                          ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--ink-strong)] font-semibold'
+                          : 'border-[var(--hairline)] bg-[var(--canvas)] text-[var(--ink-muted)]'
+                      }`}
+                    >
+                      Column Types: {showColumnTypes ? 'Visible' : 'Hidden'}
+                    </button>
+                    <button
+                      type="button"
+                      aria-pressed={pinSerialColumn}
+                      onClick={() => setPinSerialColumn((v) => !v)}
+                      className={`px-3.5 py-2 border font-mono text-[11px] transition-colors cursor-pointer ${
+                        pinSerialColumn
+                          ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--ink-strong)] font-semibold'
+                          : 'border-[var(--hairline)] bg-[var(--canvas)] text-[var(--ink-muted)]'
+                      }`}
+                    >
+                      Pin Sl. No. (#): {pinSerialColumn ? 'Pinned' : 'Scrollable'}
+                    </button>
+                  </div>
+                </div>
+
+                <div>
+                  <div className="flex items-center gap-2 font-mono text-xs text-[var(--ink-strong)] mb-2.5">
+                    <Lock className="h-3.5 w-3.5 text-[var(--warning)]" aria-hidden="true" />
+                    <span>Connection Guardrails</span>
                   </div>
                   <div
                     role="group"
-                    aria-label="Security posture"
-                    className="grid grid-cols-1 gap-px border border-white/[0.16] bg-white/[0.14]"
+                    aria-label="Connection guardrail"
+                    className="grid grid-cols-1 gap-px border border-[var(--hairline)] bg-[var(--hairline)]"
                   >
-                    {SECURITY_POSTURES.map((posture) => {
-                      const active = securityPosture === posture.id;
+                    {SAFETY_POSTURES.map((posture) => {
+                      const active = safetyPosture === posture.id;
                       return (
                         <button
                           key={posture.id}
                           type="button"
                           aria-pressed={active}
-                          onClick={() => setSecurityPosture(posture.id)}
-                          className={`flex items-start justify-between gap-3 p-3.5 text-left transition-colors cursor-pointer ${
-                            active ? 'bg-[#0e0e12]' : 'bg-black hover:bg-[#070709]'
+                          onClick={() => setSafetyPosture(posture.id)}
+                          className={`flex items-start justify-between gap-3 p-4 text-left transition-colors cursor-pointer ${
+                            active ? 'bg-[var(--surface-elevated)]' : 'bg-[var(--canvas)] hover:bg-[var(--surface)]'
                           }`}
                         >
                           <div>
-                            <div className="font-mono text-xs font-semibold text-white">
+                            <div className="font-mono text-xs font-semibold text-[var(--ink-strong)]">
                               {posture.label}
                             </div>
-                            <div className="mt-1 text-xs leading-relaxed text-[#8E8E8E]">
+                            <div className="mt-1 text-xs leading-relaxed text-[var(--ink-muted)]">
                               {posture.summary}
                             </div>
                           </div>
                           <span
                             className="mt-1 h-2.5 w-2.5 shrink-0"
                             style={{
-                              backgroundColor: active ? posture.badgeColor : 'rgba(255,255,255,0.16)',
+                              backgroundColor: active ? posture.badgeColor : 'var(--hairline-strong)',
                             }}
                           />
                         </button>
@@ -239,179 +279,187 @@ ${activeSecurity.tomlSnippet}`;
                 </div>
               </div>
 
-              {/* Live Generated TOML Preview */}
-              <div className="border border-white/[0.14] bg-black p-4">
-                <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-white/[0.1]">
-                  <span className="font-mono text-[11px] text-[#7A7A7A]">
-                    Live dbsutra.toml preview
+              <div className="border border-[var(--hairline)] bg-[var(--code-bg)] p-4">
+                <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-[var(--hairline)]">
+                  <span className="font-mono text-[11px] text-[var(--ink-faint)]">
+                    preferences.json preview
                   </span>
                   <button
                     type="button"
-                    onClick={handleCopyToml}
-                    className="inline-flex items-center gap-1.5 border border-white/[0.16] bg-white/[0.04] px-2 py-1 font-mono text-[11px] text-white hover:border-white/50 transition-colors cursor-pointer"
+                    onClick={handleCopyPrefs}
+                    className="inline-flex items-center gap-1.5 border border-[var(--hairline)] bg-[var(--surface)] px-2.5 py-1 font-mono text-[11px] text-[var(--ink-strong)] hover:border-[var(--hairline-strong)] transition-colors cursor-pointer"
                   >
-                    {copiedToml ? (
+                    {copiedPrefs ? (
                       <>
-                        <Check className="h-3 w-3 text-[#34D399]" aria-hidden="true" />
-                        <span className="text-[#34D399]">Copied</span>
+                        <Check className="h-3 w-3 text-[var(--success)]" aria-hidden="true" />
+                        <span className="text-[var(--success)]">Copied</span>
                       </>
                     ) : (
                       <>
                         <Copy className="h-3 w-3" aria-hidden="true" />
-                        <span>Copy TOML</span>
+                        <span>Copy JSON</span>
                       </>
                     )}
                   </button>
                 </div>
-                <pre className="mt-3 overflow-x-auto font-mono text-[11.5px] leading-[1.6] text-[#D4D4D4]">
-                  <code>{liveToml}</code>
+                <pre className="mt-3 overflow-x-auto font-mono text-[11.5px] leading-[1.6] text-[var(--ink)]">
+                  <code>{liveJson}</code>
                 </pre>
               </div>
             </div>
 
-            {/* Right Interactive GPUI Client Wireframe Preview */}
-            <div className="p-6 sm:p-8 lg:col-span-7 flex flex-col justify-between bg-black">
-              <div className="border border-white/[0.2] bg-[#050505]">
-                {/* Top Guardrail Connection Frame reacting live to Security Posture */}
+            {/* Interactive Workbench Mockup */}
+            <div className="p-7 sm:p-9 lg:col-span-7 flex flex-col justify-between bg-[var(--canvas)]">
+              <div className="border border-[var(--hairline-strong)] bg-[var(--surface)]">
                 <div
-                  className="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-2.5 font-mono text-[11px]"
-                  style={{ borderColor: activeSecurity.badgeColor }}
+                  className="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3 font-mono text-[11px]"
+                  style={{ borderColor: activeSafety.badgeColor }}
                 >
-                  <div className="flex items-center gap-2 text-white">
-                    <Sliders className="h-3.5 w-3.5 text-[#5B7CFA]" aria-hidden="true" />
-                    <span>prod-eu-west · postgresql+tls</span>
+                  <div className="flex items-center gap-2 text-[var(--ink-strong)]">
+                    <Sliders className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
+                    <span>orders-db · postgresql+rustls · {activeTheme.badge}</span>
                   </div>
                   <span
                     className="font-semibold uppercase tracking-wider"
-                    style={{ color: activeSecurity.badgeColor }}
+                    style={{ color: activeSafety.badgeColor }}
                   >
-                    {activeSecurity.label}
+                    {activeSafety.envLabel}
                   </span>
                 </div>
 
-                {/* Reactive Workspace Panes + Editorial Vertical Rail */}
-                <div className="flex min-h-[300px]">
+                <div className="flex min-h-[320px]">
                   <div
                     aria-hidden="true"
-                    className="hidden md:flex w-8 shrink-0 items-center justify-center border-r border-white/[0.14] bg-black py-3"
+                    className="hidden md:flex w-8 shrink-0 items-center justify-center border-r border-[var(--hairline)] bg-[var(--surface-sunken)] py-3"
                   >
-                    <span className="vertical-rail-text font-mono text-[9.5px] tracking-[0.22em] text-[#8A8A8A] uppercase">
-                      GPUI COMPOSITOR // <span className="text-[#34D399]">120 HZ</span>
+                    <span className="vertical-rail-text font-mono text-[9.5px] tracking-[0.22em] text-[var(--ink-faint)] uppercase">
+                      GPUI WORKSPACE // <span className="text-[var(--success)]">{activeTheme.label}</span>
                     </span>
                   </div>
-                  <div className="grid flex-1 min-w-0 grid-cols-12 divide-x divide-white/[0.12] font-mono text-xs">
-                  {layoutPreset === 'triple' && (
-                    <div className="col-span-3 hidden sm:block p-4 space-y-2 text-[#7A7A7A] bg-black">
-                      <div className="text-white font-semibold">public (18)</div>
-                      <div className="pl-2 text-[#5B7CFA]">▸ users</div>
-                      <div className="pl-2 text-[#D4D4D4]">▸ orders</div>
-                      <div className="pl-2">▸ audit_events</div>
-                      <div className="pl-2">▸ embeddings_v3</div>
-                      <div className="pt-3 text-white font-semibold">replicas (2)</div>
-                      <div className="pl-2 text-[#34D399]">turso-iad-01</div>
-                    </div>
-                  )}
 
-                  <div
-                    className={`${
-                      layoutPreset === 'triple'
-                        ? 'col-span-12 sm:col-span-9'
-                        : 'col-span-12'
-                    } flex flex-col justify-between`}
-                  >
-                    <div
-                      className={`grid ${
-                        layoutPreset === 'split' ? 'sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x' : 'grid-cols-1 divide-y'
-                      } divide-white/[0.12] flex-1`}
-                    >
-                      {/* SQL Buffer */}
-                      <div className="p-4 space-y-2 text-[#D4D4D4] bg-[#060606]">
-                        <div className="flex items-center justify-between text-[11px] text-[#737373]">
-                          <span>01 · query_audit.sql</span>
-                          <span className="text-[#34D399]">AST checked</span>
-                        </div>
-                        <div className="pt-1 leading-relaxed text-[11.5px]">
-                          <div>
-                            <span className="text-[#5B7CFA]">SELECT</span> id, org_slug, plan_tier
-                          </div>
-                          <div>
-                            <span className="text-[#5B7CFA]">FROM</span> public.workspaces
-                          </div>
-                          <div>
-                            <span className="text-[#5B7CFA]">WHERE</span> rss_mb &lt;{' '}
-                            <span className="text-[#A78BFA]">64</span>{' '}
-                            <span className="text-[#5B7CFA]">LIMIT</span>{' '}
-                            <span className="text-[#A78BFA]">100</span>;
-                          </div>
-                        </div>
+                  <div className="grid flex-1 min-w-0 grid-cols-12 divide-x divide-[var(--hairline)] font-mono text-xs">
+                    {layoutPreset === 'datagrip-studio' && (
+                      <div className="col-span-4 hidden sm:block p-4 space-y-2.5 text-[var(--ink-muted)] bg-[var(--canvas)]">
+                        <div className="text-[var(--ink-strong)] font-semibold">public (18)</div>
+                        <div className="pl-2 text-[var(--accent)]">▸ orders</div>
+                        <div className="pl-2 text-[var(--ink)]">▸ customers</div>
+                        <div className="pl-2">▸ invoices</div>
+                        <div className="pl-2">▸ views</div>
+                        <div className="pt-3 text-[var(--ink-strong)] font-semibold">assist (Mongo)</div>
+                        <div className="pl-2 text-[var(--success)]">▸ bank_ledger_meta</div>
                       </div>
+                    )}
 
-                      {/* Virtualized GPU Table Result */}
-                      {layoutPreset !== 'zen' && (
-                        <div className="p-4 bg-black text-[11px]">
-                          <div className="flex items-center justify-between text-[#737373] pb-2 border-b border-white/[0.1]">
-                            <span>id · org_slug · plan · latency</span>
-                            <span className="tabular-nums text-white">1.2 ms</span>
+                    <div
+                      className={`${
+                        layoutPreset === 'datagrip-studio'
+                          ? 'col-span-12 sm:col-span-8'
+                          : 'col-span-12'
+                      } flex flex-col justify-between`}
+                    >
+                      <div
+                        className={`grid ${
+                          layoutPreset === 'side-by-side'
+                            ? 'sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x'
+                            : 'grid-cols-1 divide-y'
+                        } divide-[var(--hairline)] flex-1`}
+                      >
+                        <div className="p-4 sm:p-5 space-y-2 text-[var(--ink)] bg-[var(--surface-sunken)]">
+                          <div className="flex items-center justify-between text-[11px] text-[var(--ink-faint)]">
+                            <span>01 · query_audit.sql</span>
+                            <span className="text-[var(--success)]">Syntax checked</span>
                           </div>
-                          <div className="divide-y divide-white/[0.08]">
+                          <div className="pt-2 leading-relaxed text-[12px]">
+                            <div>
+                              <span className="text-[var(--accent)]">SELECT</span> id, customer_id, status
+                            </div>
+                            <div>
+                              <span className="text-[var(--accent)]">FROM</span> public.orders
+                            </div>
+                            <div>
+                              <span className="text-[var(--accent)]">ORDER BY</span> total_amount DESC{' '}
+                              <span className="text-[var(--accent)]">LIMIT</span> 500;
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="p-4 sm:p-5 bg-[var(--canvas)] text-[11.5px]">
+                          <div className="flex items-start justify-between text-[var(--ink-faint)] pb-2.5 border-b border-[var(--hairline)]">
+                            <div className="flex gap-4">
+                              {pinSerialColumn && <span className="text-[var(--ink-strong)]">#</span>}
+                              <div>
+                                <div className="text-[var(--ink-strong)] font-semibold">id</div>
+                                {showColumnTypes && <div className="text-[10px] text-[var(--accent)]">INT8</div>}
+                              </div>
+                              <div>
+                                <div className="text-[var(--ink-strong)] font-semibold">status</div>
+                                {showColumnTypes && <div className="text-[10px] text-[var(--success)]">TEXT</div>}
+                              </div>
+                              <div>
+                                <div className="text-[var(--ink-strong)] font-semibold">total</div>
+                                {showColumnTypes && <div className="text-[10px] text-[var(--warning)]">NUMERIC</div>}
+                              </div>
+                            </div>
+                            <span className="tabular-nums text-[var(--ink-strong)]">1.4 ms</span>
+                          </div>
+                          <div className="divide-y divide-[var(--hairline)] mt-1">
                             {[
-                              ['094a', 'nordic-ops', 'team', '1.1ms'],
-                              ['094b', 'helios-lab', 'core', '0.9ms'],
-                              ['094c', 'delta-edge', 'oss', '1.4ms'],
-                              ['094d', 'acme-infra', 'core', '1.0ms'],
+                              ['1', '1042', 'paid', '428.00'],
+                              ['2', '1043', 'pending', '195.50'],
+                              ['3', '1044', 'paid', '910.25'],
                             ].map((row) => (
                               <div
                                 key={row[0]}
-                                className="grid grid-cols-4 gap-2 py-2 text-[#C4C4C4] tabular-nums"
+                                className="flex items-center justify-between py-2.5 text-[var(--ink)] tabular-nums"
                               >
-                                <span className="text-[#737373]">{row[0]}</span>
-                                <span className="text-white truncate">{row[1]}</span>
-                                <span className="text-[#5B7CFA]">{row[2]}</span>
-                                <span className="text-right text-[#34D399]">{row[3]}</span>
+                                <div className="flex gap-4">
+                                  {pinSerialColumn && <span className="text-[var(--ink-faint)]">{row[0]}</span>}
+                                  <span className="text-[var(--accent)]">{row[1]}</span>
+                                  <span className="text-[var(--success)]">{row[2]}</span>
+                                </div>
+                                <span className="text-right font-semibold text-[var(--warning)]">{row[3]}</span>
                               </div>
                             ))}
                           </div>
                         </div>
-                      )}
-                    </div>
+                      </div>
 
-                    {/* Keymap & Encryption Status Bar */}
-                    <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.14] bg-[#080808] px-4 py-2 text-[11px]">
-                      <span className="text-[#D4D4D4]">{activeKeymap.bindingHint}</span>
-                      <span className="text-[#737373] tabular-nums">RAM: 41.8 MB</span>
+                      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--hairline)] bg-[var(--surface-sunken)] px-4 py-2.5 text-[11px]">
+                        <span className="text-[var(--ink-muted)]">Cmd/Ctrl+K Search · Cmd/Ctrl+Enter Run</span>
+                        <span className="text-[var(--ink-faint)]">{activeLayout.label}</span>
+                      </div>
                     </div>
                   </div>
-                </div>
                 </div>
               </div>
 
-              {/* Three Zero-Trust Guarantees Row */}
-              <div className="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-px border border-white/[0.14] bg-white/[0.14]">
-                <div className="bg-[#050505] p-4">
-                  <div className="flex items-center gap-2 font-mono text-xs text-white">
-                    <Lock className="h-3.5 w-3.5 text-[#34D399]" aria-hidden="true" />
-                    <span>OS Keychain Vault</span>
+              {/* Three Clear Capabilities Cards */}
+              <div className="mt-7 grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div className="border border-[var(--hairline)] bg-[var(--surface)] p-5">
+                  <div className="flex items-center gap-2 font-mono text-xs font-semibold text-[var(--ink-strong)]">
+                    <Palette className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
+                    <span>OLED &amp; Daylight Themes</span>
                   </div>
-                  <p className="mt-1.5 text-xs text-[#8E8E8E]">
-                    Credentials store strictly in macOS Keychain, Linux SecretService, or WinCred—never plain JSON.
+                  <p className="mt-2 text-xs leading-relaxed text-[var(--ink-muted)]">
+                    19 presets including pure #000000 OLED with crisp borders, warm low-blue night, and high-contrast light.
                   </p>
                 </div>
-                <div className="bg-[#050505] p-4">
-                  <div className="flex items-center gap-2 font-mono text-xs text-white">
-                    <ShieldAlert className="h-3.5 w-3.5 text-[#F87171]" aria-hidden="true" />
-                    <span>Environment Guardrails</span>
+                <div className="border border-[var(--hairline)] bg-[var(--surface)] p-5">
+                  <div className="flex items-center gap-2 font-mono text-xs font-semibold text-[var(--ink-strong)]">
+                    <ShieldAlert className="h-3.5 w-3.5 text-[var(--danger)]" aria-hidden="true" />
+                    <span>Read-Only &amp; Diff Stage</span>
                   </div>
-                  <p className="mt-1.5 text-xs text-[#8E8E8E]">
-                    Lock production profiles read-only or enforce transaction diffs before DDL/DML executes.
+                  <p className="mt-2 text-xs leading-relaxed text-[var(--ink-muted)]">
+                    Lock sensitive PROD profiles read-only and review generated SQL diffs before committing edits.
                   </p>
                 </div>
-                <div className="bg-[#050505] p-4">
-                  <div className="flex items-center gap-2 font-mono text-xs text-white">
-                    <Sliders className="h-3.5 w-3.5 text-[#5B7CFA]" aria-hidden="true" />
-                    <span>Composable WGSL UI</span>
+                <div className="border border-[var(--hairline)] bg-[var(--surface)] p-5">
+                  <div className="flex items-center gap-2 font-mono text-xs font-semibold text-[var(--ink-strong)]">
+                    <Sliders className="h-3.5 w-3.5 text-[var(--success)]" aria-hidden="true" />
+                    <span>Type Styling &amp; Rhai</span>
                   </div>
-                  <p className="mt-1.5 text-xs text-[#8E8E8E]">
-                    Swap row density, subpixel fonts, color frames, and custom WGSL panels without restarts.
+                  <p className="mt-2 text-xs leading-relaxed text-[var(--ink-muted)]">
+                    Configure per-type cell colors/alignment, hide column types on demand, and extend via sandboxed Rhai.
                   </p>
                 </div>
               </div>

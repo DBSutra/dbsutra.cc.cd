@@ -3,12 +3,15 @@ export type EngineCategory = 'all' | 'relational' | 'analytical' | 'keyvalue' | 
 export type EngineId =
   | 'postgresql'
   | 'mysql'
-  | 'mongodb'
-  | 'clickhouse'
+  | 'mariadb'
   | 'sqlite'
-  | 'valkey'
+  | 'turso'
+  | 'duckdb'
+  | 'mongodb'
   | 'redis'
-  | 'turso';
+  | 'valkey'
+  | 'clickhouse'
+  | 'mssql';
 
 export interface DatabaseEngineSpec {
   id: EngineId;
@@ -18,7 +21,6 @@ export interface DatabaseEngineSpec {
   categoryLabel: string;
   wireProtocol: string;
   rustCrate: string;
-  poolMemoryMb: string;
   authModes: string;
   accentHex: string;
   summary: string;
@@ -29,7 +31,7 @@ export interface DatabaseEngineSpec {
 }
 
 export const ENGINE_CATEGORIES: { id: EngineCategory; label: string }[] = [
-  { id: 'all', label: 'All Engines (8)' },
+  { id: 'all', label: 'All Engines (11)' },
   { id: 'relational', label: 'Relational SQL' },
   { id: 'analytical', label: 'Analytical OLAP' },
   { id: 'keyvalue', label: 'Document & KV' },
@@ -43,21 +45,21 @@ export const DATABASE_ENGINES: DatabaseEngineSpec[] = [
     shortName: 'Postgres',
     category: 'relational',
     categoryLabel: 'Relational SQL',
-    wireProtocol: 'Native v3 Binary Wire + COPY Stream',
-    rustCrate: 'sqlx-postgres · tokio-rustls',
-    poolMemoryMb: '4.8 MB RSS',
-    authModes: 'SCRAM-SHA-256 · mTLS · IAM · SSH Bastion',
+    wireProtocol: 'PostgreSQL v3 Binary Wire + rustls TLS',
+    rustCrate: 'tokio-postgres · tokio-postgres-rustls',
+    authModes: 'Password / SCRAM · TLS Disable / Prefer / Require',
     accentHex: '#5B7CFA',
     summary:
-      'Stream 1M+ rows directly from libpq/v3 binary frames into GPU-virtualized tables with live EXPLAIN ANALYZE graphs and zero JSON coercion overhead.',
-    workbenchFeature: 'Visual pg_stat_activity monitor, schema diff & PGVector inspector',
-    sampleLabel: 'sql/prod-replica-eu.sql',
+      'Introspect databases, schemas, tables, foreign keys, views, materialized views, indexes, and routines into a virtualized DataGrid with inline FK navigation and live EXPLAIN plans.',
+    workbenchFeature: 'Schema/object tree, inline cell staging & FK jump navigation',
+    sampleLabel: 'sql/orders-analytics.sql',
     sampleQuery: [
-      'SELECT relname, n_live_tup, pg_size_pretty(pg_total_relation_size(relid))',
-      'FROM pg_stat_user_tables',
-      'ORDER BY pg_total_relation_size(relid) DESC LIMIT 25;',
+      'SELECT o.id, o.customer_id, c.full_name, o.status, o.total_amount',
+      'FROM public.orders o',
+      'JOIN public.customers c ON c.id = o.customer_id',
+      'ORDER BY o.total_amount DESC LIMIT 100;',
     ],
-    sampleResultMeta: '25 rows · 1.2 ms binary decode · Read-only lock active',
+    sampleResultMeta: 'PostgreSQL v3 · Staged DML diff preview ready',
   },
   {
     id: 'mysql',
@@ -65,66 +67,41 @@ export const DATABASE_ENGINES: DatabaseEngineSpec[] = [
     shortName: 'MySQL',
     category: 'relational',
     categoryLabel: 'Relational SQL',
-    wireProtocol: 'MySQL 8 Binary Protocol + Zstd',
-    rustCrate: 'dbsutra-mysql · caching_sha2_password',
-    poolMemoryMb: '4.1 MB RSS',
-    authModes: 'caching_sha2 · mTLS · AWS RDS IAM · SSH',
+    wireProtocol: 'MySQL 8 Async Binary Protocol + rustls',
+    rustCrate: 'mysql_async · rustls',
+    authModes: 'caching_sha2_password · TLS · Read-Only Lock',
     accentHex: '#38BDF8',
     summary:
-      'Connects cleanly to MySQL 8, MariaDB, Vitess, and PlanetScale shards with InnoDB lock inspection, foreign-key ER graphs, and batched CSV/Parquet export.',
-    workbenchFeature: 'Live InnoDB transaction inspector & online DDL preview',
-    sampleLabel: 'sql/orders-shard-04.sql',
+      'Browse MySQL catalogs, databases, tables, indexes, triggers, and stored routines cleanly with native DDL inspection and safe transaction diffing.',
+    workbenchFeature: 'Database-scoped explorer tree, DDL preview & query history',
+    sampleLabel: 'sql/mysql-inventory.sql',
     sampleQuery: [
-      'EXPLAIN ANALYZE SELECT o.id, o.total_cents, c.region',
-      'FROM orders o FORCE INDEX (idx_created_region)',
-      'JOIN customers c ON c.id = o.customer_id WHERE o.created_at >= NOW() - INTERVAL 1 DAY;',
+      'EXPLAIN FORMAT=JSON',
+      'SELECT sku, warehouse_id, available_qty',
+      'FROM inventory_ledger WHERE available_qty < 25 ORDER BY updated_at DESC;',
     ],
-    sampleResultMeta: '312k scanned · 3.4 ms execution · TLS 1.3 enforced',
+    sampleResultMeta: 'MySQL Async · Index & FK metadata loaded',
   },
   {
-    id: 'mongodb',
-    name: 'MongoDB',
-    shortName: 'MongoDB',
-    category: 'keyvalue',
-    categoryLabel: 'Document Store',
-    wireProtocol: 'OP_MSG BSON Zero-Copy Reader',
-    rustCrate: 'dbsutra-bson · snappy / zstd',
-    poolMemoryMb: '5.2 MB RSS',
-    authModes: 'SCRAM-SHA-256 · X.509 · Atlas SRV · OIDC',
-    accentHex: '#34D399',
+    id: 'mariadb',
+    name: 'MariaDB',
+    shortName: 'MariaDB',
+    category: 'relational',
+    categoryLabel: 'Relational SQL',
+    wireProtocol: 'MariaDB Async Protocol + rustls',
+    rustCrate: 'mysql_async · rustls',
+    authModes: 'Password Auth · TLS · Environment Tags',
+    accentHex: '#2DD4BF',
     summary:
-      'Walk deeply nested BSON documents in a hybrid collapsible tree or tabular projection without freezing the UI on multi-megabyte payloads.',
-    workbenchFeature: 'Multi-stage aggregation pipeline builder & schema frequency profiler',
-    sampleLabel: 'mql/events-agg.mql',
+      'First-class MariaDB connection profile supporting sequences, views, triggers, stored routines, and per-type DataGrid formatting.',
+    workbenchFeature: 'Routine template generation, DDL viewer & CSV/JSON export',
+    sampleLabel: 'sql/mariadb-audit.sql',
     sampleQuery: [
-      'db.telemetry_events.aggregate([',
-      '  { $match: { env: "prod", latency_ms: { $gt: 20 } } },',
-      '  { $group: { _id: "$service", p99: { $percentile: { input: "$latency_ms", p: [0.99] } } } }',
-      '])',
+      'SELECT table_schema, table_name, table_rows',
+      'FROM information_schema.tables',
+      "WHERE table_schema = DATABASE() ORDER BY table_rows DESC;",
     ],
-    sampleResultMeta: '14 collections · 2.1 ms BSON tree decode · Zero GC pause',
-  },
-  {
-    id: 'clickhouse',
-    name: 'ClickHouse',
-    shortName: 'ClickHouse',
-    category: 'analytical',
-    categoryLabel: 'Analytical OLAP',
-    wireProtocol: 'Native Block TCP + LZ4 Frame Stream',
-    rustCrate: 'dbsutra-ch-native · lz4_flex',
-    poolMemoryMb: '6.4 MB RSS',
-    authModes: 'Mutual TLS · Bearer · HTTP/Native TCP',
-    accentHex: '#FBBF24',
-    summary:
-      'Decodes columnar ClickHouse Native blocks in SIMD Rust chunks directly to GPUI canvases—browse billion-row MergeTree parts with real-time sparklines.',
-    workbenchFeature: 'MergeTree part heatmaps, mutation tracker & Parquet streaming export',
-    sampleLabel: 'sql/traces-olap.sql',
-    sampleQuery: [
-      'SELECT toStartOfMinute(ts) AS bucket, count(), quantileExact(0.99)(dur_us)',
-      'FROM otel.spans_dist WHERE ts > now() - INTERVAL 30 MINUTE',
-      'GROUP BY bucket ORDER BY bucket DESC;',
-    ],
-    sampleResultMeta: '18.4M rows/s compressed block stream · 6.4 MB buffer',
+    sampleResultMeta: 'MariaDB Async · Catalog introspection active',
   },
   {
     id: 'sqlite',
@@ -132,42 +109,84 @@ export const DATABASE_ENGINES: DatabaseEngineSpec[] = [
     shortName: 'SQLite',
     category: 'edge',
     categoryLabel: 'Embedded Local DB',
-    wireProtocol: 'Direct libsqlite3 FFI + WAL mmap',
-    rustCrate: 'rusqlite · bundled-sqlcipher',
-    poolMemoryMb: '1.9 MB RSS',
-    authModes: 'SQLCipher AES-256 · OS File Permissions',
+    wireProtocol: 'Direct libsqlite3 Bundled Engine',
+    rustCrate: 'rusqlite · bundled',
+    authModes: 'Local Database File · Read-Only Guard',
     accentHex: '#A78BFA',
     summary:
-      'Inspect local `.db`, `.sqlite`, and AES-256 SQLCipher files directly via memory-mapped I/O with live WAL checkpoint monitoring and PRAGMA tuning.',
-    workbenchFeature: 'Zero-copy blob hex viewer, FTS5 search & schema migration diff',
-    sampleLabel: 'sqlite/local-state.db',
+      'Open local `.db` and `.sqlite` database files directly with zero external runtime setup, inspect pragmas, tables, and indexes, and edit cells with instant SQL diff preview.',
+    workbenchFeature: 'Direct file picker, bundled driver & instant schema refresh',
+    sampleLabel: 'sqlite/local-app.sql',
     sampleQuery: [
-      'PRAGMA journal_mode = WAL;',
-      'SELECT name, type, rootpage FROM sqlite_schema WHERE sql IS NOT NULL ORDER BY name;',
+      'PRAGMA table_list;',
+      'SELECT name, type, tbl_name FROM sqlite_master',
+      'WHERE sql IS NOT NULL ORDER BY type, name;',
     ],
-    sampleResultMeta: '0.18 ms local mmap read · SQLCipher AES-256 verified',
+    sampleResultMeta: 'Bundled rusqlite · Zero network dependency',
   },
   {
-    id: 'valkey',
-    name: 'Valkey',
-    shortName: 'Valkey',
-    category: 'keyvalue',
-    categoryLabel: 'In-Memory Store',
-    wireProtocol: 'RESP3 Pipelined Async Multiplexer',
-    rustCrate: 'dbsutra-resp3 · cluster-aware',
-    poolMemoryMb: '2.8 MB RSS',
-    authModes: 'ACL v2 Users · mTLS · Sentinel / Cluster',
-    accentHex: '#60A5FA',
+    id: 'turso',
+    name: 'Turso / libSQL',
+    shortName: 'libSQL',
+    category: 'edge',
+    categoryLabel: 'Edge Distributed SQL',
+    wireProtocol: 'libSQL Remote HTTPS / Hrana + Local Mode',
+    rustCrate: 'libsql · remote + tls',
+    authModes: 'Auth Token · TLS · Read-Only Lock',
+    accentHex: '#2DD4BF',
     summary:
-      'Built first-class for Linux Foundation Valkey 8 clusters: explore hash slots, inspect memory-usage trees with `SCAN` cursors, and stream pub/sub channels cleanly.',
-    workbenchFeature: 'Cluster slot topology map & non-blocking prefix memory analyzer',
-    sampleLabel: 'resp3/valkey-cluster.cmd',
+      'Connect to remote Turso / sqld databases with token authentication or open local libSQL database files through the same unified table grid and DDL inspector.',
+    workbenchFeature: 'Token-authenticated libSQL console & inline table editing',
+    sampleLabel: 'libsql/workspaces.sql',
     sampleQuery: [
-      'SCAN 0 MATCH session:eu:* COUNT 500',
-      'MEMORY USAGE session:eu:98142 SAMPLES 5',
-      'CLUSTER SLOTS',
+      'SELECT id, slug, plan, updated_at',
+      'FROM workspaces ORDER BY updated_at DESC LIMIT 50;',
     ],
-    sampleResultMeta: '16,384 slots mapped · 0.4 ms RESP3 RTT · Non-blocking SCAN',
+    sampleResultMeta: 'libSQL · Schema & row grid synced',
+  },
+  {
+    id: 'duckdb',
+    name: 'DuckDB',
+    shortName: 'DuckDB',
+    category: 'analytical',
+    categoryLabel: 'Embedded OLAP',
+    wireProtocol: 'Bundled In-Process Columnar DuckDB Engine',
+    rustCrate: 'duckdb · bundled',
+    authModes: 'Local Analytical File / Parquet · Read-Only Option',
+    accentHex: '#FACC15',
+    summary:
+      'Run fast analytical queries against DuckDB database files, Parquet datasets, and CSVs locally right inside DBSutra without spinning up external warehouse processes.',
+    workbenchFeature: 'Local Parquet/DuckDB browser, type colors & macro DDL',
+    sampleLabel: 'olap/parquet-rollups.sql',
+    sampleQuery: [
+      'SELECT date_trunc(\'hour\', event_ts) AS hr, count(*) AS events',
+      'FROM read_parquet(\'./events/*.parquet\')',
+      'GROUP BY hr ORDER BY hr DESC LIMIT 48;',
+    ],
+    sampleResultMeta: 'Bundled DuckDB · Columnar execution',
+  },
+  {
+    id: 'mongodb',
+    name: 'MongoDB',
+    shortName: 'MongoDB',
+    category: 'keyvalue',
+    categoryLabel: 'Document Store',
+    wireProtocol: 'MongoDB Wire Protocol + BSON + Atlas SRV',
+    rustCrate: 'mongodb · rustls-tls',
+    authModes: 'Atlas SRV / SCRAM · TLS · Read-Only Mode',
+    accentHex: '#34D399',
+    summary:
+      'Inspect MongoDB databases, collections, sampled document fields, and indexes, run JSON find/aggregate commands, and view `createCollection` + `$jsonSchema` specifications in the DDL tab.',
+    workbenchFeature: 'Collection & index tree, JSON Cell Inspector & $jsonSchema DDL',
+    sampleLabel: 'mongodb/find-ledger.json',
+    sampleQuery: [
+      '{',
+      '  "find": "bank_ledger_meta",',
+      '  "filter": {},',
+      '  "limit": 50',
+      '}',
+    ],
+    sampleResultMeta: 'MongoDB · Collection validator & indexes mapped',
   },
   {
     id: 'redis',
@@ -175,42 +194,82 @@ export const DATABASE_ENGINES: DatabaseEngineSpec[] = [
     shortName: 'Redis',
     category: 'keyvalue',
     categoryLabel: 'In-Memory Store',
-    wireProtocol: 'RESP2 / RESP3 Multiplexed Sockets',
-    rustCrate: 'dbsutra-resp3 · tokio-tls',
-    poolMemoryMb: '2.7 MB RSS',
-    authModes: 'Redis ACL · TLS · SSH Bastion',
+    wireProtocol: 'RESP2 / RESP3 Async Connection + rustls',
+    rustCrate: 'redis · tokio-rustls-comp',
+    authModes: 'ACL Username / Password · TLS · Read-Only Lock',
     accentHex: '#F87171',
     summary:
-      'Zero-flicker keyspace browser with structured JSON/MsgPack/Protobuf value decoders, sorted-set rank editors, and live `SLOWLOG` & Streams consumer monitors.',
-    workbenchFeature: 'Interactive Stream XREAD viewer & Lua script dry-run sandbox',
-    sampleLabel: 'resp3/cache-primary.cmd',
+      'Scan logical keyspaces grouped cleanly by prefix patterns, inspect key types and TTLs, and run native Redis commands directly from the command console.',
+    workbenchFeature: 'Pattern-grouped Keyspace Explorer & structured value inspector',
+    sampleLabel: 'redis/keyspace-scan.cmd',
     sampleQuery: [
-      'SLOWLOG GET 20',
-      'XREVRANGE stream:orders + - COUNT 50',
-      'CLIENT LIST TYPE NORMAL',
+      'SCAN 0 MATCH session:* COUNT 100',
+      'TYPE session:active',
+      'TTL session:active',
     ],
-    sampleResultMeta: '0.35 ms multiplexed reply · Protobuf & JSON auto-decoded',
+    sampleResultMeta: 'Redis · Non-blocking keyspace pattern browser',
   },
   {
-    id: 'turso',
-    name: 'Turso / libSQL',
-    shortName: 'Turso',
-    category: 'edge',
-    categoryLabel: 'Edge Distributed SQL',
-    wireProtocol: 'Hrana WebSocket v3 + Embedded Replica',
-    rustCrate: 'libsql-client · hrana-proto',
-    poolMemoryMb: '3.1 MB RSS',
-    authModes: 'Scoped JWT Tokens · Local Replica Sync · TLS',
-    accentHex: '#2DD4BF',
+    id: 'valkey',
+    name: 'Valkey',
+    shortName: 'Valkey',
+    category: 'keyvalue',
+    categoryLabel: 'In-Memory Store',
+    wireProtocol: 'RESP3 Async Multiplexer + rustls',
+    rustCrate: 'redis · tokio-rustls-comp',
+    authModes: 'ACL v2 Credentials · TLS · Read-Only Mode',
+    accentHex: '#60A5FA',
     summary:
-      'Connect seamlessly to remote Turso edge groups over Hrana v3 or inspect local embedded replicas with branch switching and instant replication frame lag stats.',
-    workbenchFeature: 'Edge branch switcher & embedded replica frame-sync inspector',
-    sampleLabel: 'libsql/edge-primary.sql',
+      'Dedicated Valkey connection support with logical DB enumeration, key pattern inspection, and interactive JSON/text inspection.',
+    workbenchFeature: 'Keyspace pattern grouping, command console & JSON tree viewer',
+    sampleLabel: 'valkey/cache-inspect.cmd',
     sampleQuery: [
-      'SELECT id, slug, updated_at FROM workspaces',
-      'WHERE region_affinity = "iad" ORDER BY updated_at DESC LIMIT 20;',
+      'SCAN 0 MATCH cache:* COUNT 100',
+      'INFO keyspace',
     ],
-    sampleResultMeta: 'Hrana v3 multiplexed · Frame #48,912 synced · Scoped RO token',
+    sampleResultMeta: 'Valkey · RESP3 multiplexed session',
+  },
+  {
+    id: 'clickhouse',
+    name: 'ClickHouse',
+    shortName: 'ClickHouse',
+    category: 'analytical',
+    categoryLabel: 'Analytical OLAP',
+    wireProtocol: 'ClickHouse Client Protocol + LZ4 + rustls',
+    rustCrate: 'clickhouse · lz4 + rustls-tls-ring',
+    authModes: 'User/Password · HTTPS/TLS · Read-Only Guard',
+    accentHex: '#FBBF24',
+    summary:
+      'Browse ClickHouse databases and MergeTree tables, preview table DDL with `ENGINE = MergeTree() ORDER BY (...)`, and stream wide telemetry query results into a typed grid.',
+    workbenchFeature: 'MergeTree DDL synthesis & typed numeric/timestamp alignment',
+    sampleLabel: 'olap/clickhouse-spans.sql',
+    sampleQuery: [
+      'SELECT toStartOfMinute(timestamp) AS bucket, count() AS spans',
+      'FROM otel.traces WHERE timestamp > now() - INTERVAL 1 HOUR',
+      'GROUP BY bucket ORDER BY bucket DESC LIMIT 100;',
+    ],
+    sampleResultMeta: 'ClickHouse LZ4 · Typed grid columns rendered',
+  },
+  {
+    id: 'mssql',
+    name: 'SQL Server',
+    shortName: 'MSSQL',
+    category: 'relational',
+    categoryLabel: 'Relational SQL',
+    wireProtocol: 'Native TDS 7.x / 8.0 over rustls',
+    rustCrate: 'tiberius · tds80 + rustls',
+    authModes: 'SQL Auth · TLS Encryption · Trust Cert Toggle',
+    accentHex: '#EF4444',
+    summary:
+      'Pure-Rust TDS driver for Microsoft SQL Server: browse schemas (`dbo`), tables, views, columns, and keys without installing ODBC or JDBC packages.',
+    workbenchFeature: 'Zero-ODBC TDS wire driver & schema-scoped table explorer',
+    sampleLabel: 'tsql/sys-tables.sql',
+    sampleQuery: [
+      'SELECT TOP (50) s.name AS schema_name, t.name AS table_name',
+      'FROM sys.tables t',
+      'JOIN sys.schemas s ON s.schema_id = t.schema_id ORDER BY t.name;',
+    ],
+    sampleResultMeta: 'Tiberius TDS · Schema objects loaded',
   },
 ];
 
@@ -267,8 +326,8 @@ export const HERO_ORBIT_RINGS = [
     scale: 1.0,
     tilt: [Math.PI * 0.4, 0.25, 0.14] as const,
     speed: 0.22,
-    color: '#ffffff',
-    opacity: 0.16,
+    color: '#94A3B8',
+    opacity: 0.2,
   },
   {
     ringIndex: 1 as const,
@@ -286,33 +345,34 @@ export const HERO_ORBIT_RINGS = [
     tilt: [Math.PI * 0.16, -0.4, 0.52] as const,
     speed: 0.15,
     color: '#34d399',
-    opacity: 0.2,
+    opacity: 0.22,
   },
 ];
 
 export function getHeroOrbitIconPlacements(): HeroOrbitPlacement[] {
-  // Distribute all 8 DB engines evenly across the 3 tilted hero orbital rings (3 + 3 + 2)
+  // Distribute all 11 DB engines evenly across the 3 tilted hero orbital rings (4 + 4 + 3)
   const assignments: { ringIndex: 0 | 1 | 2; slot: number; slotsOnRing: number }[] = [
-    { ringIndex: 0, slot: 0, slotsOnRing: 3 },
-    { ringIndex: 1, slot: 0, slotsOnRing: 3 },
-    { ringIndex: 2, slot: 0, slotsOnRing: 2 },
-    { ringIndex: 0, slot: 1, slotsOnRing: 3 },
-    { ringIndex: 1, slot: 1, slotsOnRing: 3 },
-    { ringIndex: 2, slot: 1, slotsOnRing: 2 },
-    { ringIndex: 0, slot: 2, slotsOnRing: 3 },
-    { ringIndex: 1, slot: 2, slotsOnRing: 3 },
+    { ringIndex: 0, slot: 0, slotsOnRing: 4 },
+    { ringIndex: 1, slot: 0, slotsOnRing: 4 },
+    { ringIndex: 2, slot: 0, slotsOnRing: 3 },
+    { ringIndex: 0, slot: 1, slotsOnRing: 4 },
+    { ringIndex: 1, slot: 1, slotsOnRing: 4 },
+    { ringIndex: 2, slot: 1, slotsOnRing: 3 },
+    { ringIndex: 0, slot: 2, slotsOnRing: 4 },
+    { ringIndex: 1, slot: 2, slotsOnRing: 4 },
+    { ringIndex: 2, slot: 2, slotsOnRing: 3 },
+    { ringIndex: 0, slot: 3, slotsOnRing: 4 },
+    { ringIndex: 1, slot: 3, slotsOnRing: 4 },
   ];
 
   return DATABASE_ENGINES.map((engine, i) => {
     const a = assignments[i];
-    const phaseOffset = a.ringIndex * 0.65;
+    const phaseOffset = a.ringIndex * 0.55;
     return {
       engineId: engine.id,
       ringIndex: a.ringIndex,
       angleRad: phaseOffset + (a.slot / a.slotsOnRing) * Math.PI * 2,
-      baseScale: 0.26 / HERO_ORBIT_RINGS[a.ringIndex].scale,
+      baseScale: 0.24 / HERO_ORBIT_RINGS[a.ringIndex].scale,
     };
   });
 }
-
-
